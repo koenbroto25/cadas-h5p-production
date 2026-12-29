@@ -83,7 +83,7 @@ jobs:
       - name: Resolve full dependency closure and produce SBOM, licenses and advisories
         shell: pwsh
         run: |
-          ./scripts/audit-lumi-supply-chain.ps1 -Version "11.0.46" -OutputDirectory "./artifacts/lumi-supply-chain"
+          ./scripts/audit-lumi-supply-chain.ps1 -LumiReleaseVersion "11.0.46" -OutputDirectory "./artifacts/lumi-supply-chain"
 
       - name: Upload audit evidence
         if: always()
