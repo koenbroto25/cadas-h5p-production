@@ -14,11 +14,15 @@ concurrency:
 
 jobs:
   repository-baseline:
-    name: Repository baseline (DB-free)
+    name: Repository baseline and PoC tests (DB-free)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Validate repository governance
         shell: bash
         run: |
@@ -27,5 +31,9 @@ jobs:
           test -f docs/ARCHITECTURE.md
           test -f docs/SECURITY-THREAT-MODEL.md
           test -f docs/INTEGRATION-CONTRACT.md
+          test -f docs/POC-EVIDENCE.md
           grep -q 'docs/ROADMAP.md' README.md
-          echo 'Repository governance checks passed.'
+      - name: Syntax checks
+        run: npm run check
+      - name: Unit and contract tests
+        run: npm test
