@@ -6,7 +6,7 @@ const STATUSES = new Set(['draft', 'published', 'withdrawn']);
 function validateObjectKey(key, contentId, version) {
   if (typeof key !== 'string' || key.length > 512 || key.includes('\\') || key.includes(String.fromCharCode(0))) return false;
   const parts = key.split('/');
-  return parts.length >= 5 && parts.every((part) => part && part !== '.' && part !== '..' && /^[a-zA-Z0-9._-]+$/.test(part))
+  return parts.length >= 4 && parts.every((part) => part && part !== '.' && part !== '..' && /^[a-zA-Z0-9._-]+$/.test(part))
     && parts[0] === 'h5p' && parts[1] === contentId && parts[2] === version;
 }
 /** Validates immutable metadata; it does not inspect ZIP archives or prove H5P validity. */
