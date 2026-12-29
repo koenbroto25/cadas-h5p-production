@@ -1,10 +1,10 @@
 const CONTENT_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{2,79}$/;
 const VERSION = /^v[1-9][0-9]*$/;
 const SHA256 = /^[a-f0-9]{64}$/;
-const MACHINE_NAME = /^[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)+$/;
+const MACHINE_NAME = /^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)+$/;
 const STATUSES = new Set(['draft', 'published', 'withdrawn']);
 function validateObjectKey(key, contentId, version) {
-  if (typeof key !== 'string' || key.length > 512 || key.includes('\\\\') || key.includes(String.fromCharCode(0))) return false;
+  if (typeof key !== 'string' || key.length > 512 || key.includes('\\') || key.includes(String.fromCharCode(0))) return false;
   const parts = key.split('/');
   return parts.length >= 5 && parts.every((part) => part && part !== '.' && part !== '..' && /^[a-zA-Z0-9._-]+$/.test(part))
     && parts[0] === 'h5p' && parts[1] === contentId && parts[2] === version;
@@ -18,7 +18,7 @@ export function validateContentVersion(input) {
   if (!VERSION.test(input.version)) throw new TypeError('Invalid immutable version.');
   if (!SHA256.test(input.checksumSha256)) throw new TypeError('Invalid SHA-256 checksum.');
   if (!validateObjectKey(input.objectKey, input.contentId, input.version)) throw new TypeError('Object key must be a safe path namespaced by content ID and immutable version.');
-  if (!/^application\\/[a-z0-9.+-]+(?:;[ -~]*)?$/i.test(input.contentType) || /[\\r\\n]/.test(input.contentType)) throw new TypeError('Invalid content type.');
+  if (!/^application\/[a-z0-9.+-]+(?:;[ -~]*)?$/i.test(input.contentType) || /[\r\n]/.test(input.contentType)) throw new TypeError('Invalid content type.');
   if (Number.isNaN(Date.parse(input.createdAt))) throw new TypeError('Invalid createdAt timestamp.');
   const dependencies = input.dependencies || [];
   if (!Array.isArray(dependencies) || dependencies.some((item) => !item || typeof item.machineName !== 'string' || !MACHINE_NAME.test(item.machineName) || !Number.isSafeInteger(item.majorVersion) || item.majorVersion < 1 || !Number.isSafeInteger(item.minorVersion) || item.minorVersion < 0)) throw new TypeError('Invalid H5P library dependency list.');
