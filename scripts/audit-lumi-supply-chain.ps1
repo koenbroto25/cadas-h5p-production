@@ -79,9 +79,11 @@ finally {
 
 $lockPath = Join-Path $work "package-lock.json"
 if (-not (Test-Path -LiteralPath $lockPath)) { throw "Resolved package-lock.json was not produced." }
-$lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
-$lockEntries = @($lock.packages.PSObject.Properties | Where-Object {
-    $_.Name -match '(^|/)node_modules/' -and $_.Value.version
+$lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json -AsHashtable
+$lockEntries = @($lock.packages.GetEnumerator() | Where-Object {
+    $_.Key -match '(^|/)node_modules/' -and $_.Value.version
+} | ForEach-Object {
+    [pscustomobject]@{ Name = $_.Key; Value = $_.Value }
 })
 if ($lockEntries.Count -eq 0) { throw "Resolved lockfile contains no dependency entries." }
 
