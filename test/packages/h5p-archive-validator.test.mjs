@@ -96,7 +96,7 @@ test('enforces archive entry and uncompressed-size limits', () => {
 test('rejects corrupt CRC and truncated archives', () => {
   const zip = makeZip(validEntries);
   const corrupt = Buffer.from(zip);
-  corrupt[31] ^= 0xff;
+  corrupt[30 + Buffer.byteLength('h5p.json')] ^= 0xff;
   assert.throws(() => validateH5pArchive(corrupt), /CRC32 mismatch/);
   assert.throws(() => validateH5pArchive(zip.subarray(0, 20)), /ZIP end-of-central-directory/);
 });
