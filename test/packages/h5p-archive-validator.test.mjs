@@ -39,7 +39,7 @@ function makeZip(entries) {
     central.writeUInt32LE(body.length, 20);
     central.writeUInt32LE(body.length, 24);
     central.writeUInt16LE(nameBytes.length, 28);
-    central.writeUInt32LE(0o100644 << 16, 38);
+    central.writeUInt32LE((0o100644 * 0x10000) >>> 0, 38);
     central.writeUInt32LE(offset, 42);
     centralParts.push(central, nameBytes);
     offset += local.length + nameBytes.length + body.length;
