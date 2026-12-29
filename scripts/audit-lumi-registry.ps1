@@ -142,79 +142,106 @@ foreach ($Package in $Packages) {
     $Results.Add([pscustomobject]$row)
 }
 
-# Verify npm registry ECDSA signatures and Sigstore provenance without installing packages.
+# Verify npm registry ECDSA signatures directly with .NET; fetch provenance bundles without installing packages.
 $signatureVerification = [ordered]@{
-    attempted = $false
     status = "NOT_RUN"
-    npm_version = $null
-    exit_code = $null
-    json_file = $null
-    stderr_file = $null
+    verified_packages = 0
+    total_packages = $Results.Count
+    keys_url = "$Registry/-/npm/v1/keys"
+    keys_file = $null
     error = $null
 }
-if (@($Results | Where-Object status -ne "HASH_MATCH").Count -eq 0) {
-    try {
-        $verifyDir = Join-Path $OutputDirectory "npm-signature-verification"
-        New-Item -ItemType Directory -Force -Path $verifyDir | Out-Null
-        $packageJsonPath = Join-Path $verifyDir "package.json"
-        $lockPath = Join-Path $verifyDir "package-lock.json"
-        $verifyJson = Join-Path $verifyDir "npm-audit-signatures.json"
-        $verifyErr = Join-Path $verifyDir "npm-audit-signatures.stderr.txt"
+$attestationDirectory = Join-Path $OutputDirectory "attestations"
+New-Item -ItemType Directory -Force -Path $attestationDirectory | Out-Null
 
-        $dependencies = [ordered]@{}
-        $lockPackages = [ordered]@{
-            "" = @{
-                name = "lumi-artifact-provenance-verification"
-                version = "1.0.0"
-                dependencies = @{}
+try {
+    $keys = Invoke-RestMethod -Uri $signatureVerification.keys_url -Method Get -Headers @{ Accept = "application/json" }
+    $keysFile = Join-Path $OutputDirectory "npm-registry-signing-keys.json"
+    $keys | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $keysFile -Encoding utf8
+    $signatureVerification.keys_file = $keysFile
+
+    foreach ($item in $Results) {
+        $item | Add-Member -NotePropertyName registry_signature_verified -NotePropertyValue $false -Force
+        $item | Add-Member -NotePropertyName registry_signature_key_id -NotePropertyValue $null -Force
+        $item | Add-Member -NotePropertyName attestation_fetch_status -NotePropertyValue "NOT_AVAILABLE" -Force
+        $item | Add-Member -NotePropertyName attestation_file -NotePropertyValue $null -Force
+
+        if ($item.status -ne "HASH_MATCH") { continue }
+
+        $encoded = $item.package.Replace("/", "%2f")
+        $metadata = Invoke-RestMethod -Uri "$Registry/$encoded/$Version" -Method Get -Headers @{ Accept = "application/json" }
+        $message = "{0}@{1}:{2}" -f $item.package, $Version, $item.registry_sha512_sri
+        $messageBytes = [Text.Encoding]::UTF8.GetBytes($message)
+        $verified = $false
+
+        foreach ($sigEntry in @($metadata.dist.signatures)) {
+            $key = @($keys.keys | Where-Object {
+                $_.keyid -eq $sigEntry.keyid -and
+                ($null -eq $_.expires -or [DateTimeOffset]::Parse($_.expires) -ge [DateTimeOffset]::Parse($item.published_at))
+            } | Select-Object -First 1)
+
+            if ($key.Count -eq 0) { continue }
+
+            $ecdsa = [Security.Cryptography.ECDsa]::Create()
+            try {
+                $keyBytes = [Convert]::FromBase64String($key[0].key)
+                $bytesRead = 0
+                $ecdsa.ImportSubjectPublicKeyInfo($keyBytes, [ref]$bytesRead)
+                $signatureBytes = [Convert]::FromBase64String($sigEntry.sig)
+                $isValid = $ecdsa.VerifyData(
+                    $messageBytes,
+                    $signatureBytes,
+                    [Security.Cryptography.HashAlgorithmName]::SHA256,
+                    [Security.Cryptography.DSASignatureFormat]::Rfc3279DerSequence
+                )
+                if ($isValid) {
+                    $verified = $true
+                    $item.registry_signature_key_id = $sigEntry.keyid
+                    break
+                }
+            }
+            finally {
+                $ecdsa.Dispose()
             }
         }
-        foreach ($item in $Results) {
-            $dependencies[$item.package] = $Version
-            $lockPackages["node_modules/$($item.package)"] = @{
-                version = $Version
-                resolved = $item.tarball_url
-                integrity = $item.registry_sha512_sri
-            }
-        }
-        $lockPackages[""].dependencies = $dependencies
-        @{ name = "lumi-artifact-provenance-verification"; version = "1.0.0"; private = $true; dependencies = $dependencies } |
-            ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $packageJsonPath -Encoding utf8
-        @{ name = "lumi-artifact-provenance-verification"; version = "1.0.0"; lockfileVersion = 3; requires = $true; packages = $lockPackages } |
-            ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $lockPath -Encoding utf8
 
-        $npmVersion = (& npm --version 2>&1 | Out-String).Trim()
-        $signatureVerification.npm_version = $npmVersion
-        Push-Location $verifyDir
-        try {
-            & npm audit signatures --json --include-attestations 1> $verifyJson 2> $verifyErr
-            $verifyExit = $LASTEXITCODE
-        }
-        finally {
-            Pop-Location
-        }
-        $signatureVerification.attempted = $true
-        $signatureVerification.exit_code = $verifyExit
-        $signatureVerification.json_file = $verifyJson
-        $signatureVerification.stderr_file = $verifyErr
-        if ($verifyExit -eq 0) {
-            $signatureVerification.status = "VERIFIED_BY_NPM_CLI"
+        $item.registry_signature_verified = $verified
+
+        if ($metadata.dist.attestations.url) {
+            try {
+                $attestationUri = [Uri]$metadata.dist.attestations.url
+                if ($attestationUri.Scheme -ne "https" -or $attestationUri.Host -ne "registry.npmjs.org") {
+                    throw "Unexpected attestation host/scheme."
+                }
+                $attestation = Invoke-RestMethod -Uri $attestationUri.AbsoluteUri -Method Get -Headers @{ Accept = "application/json" }
+                $attestationFile = Join-Path $attestationDirectory "$(($item.package -replace '[/\\]', '__'))-$Version-attestation.json"
+                $attestation | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $attestationFile -Encoding utf8
+                $item.attestation_fetch_status = "FETCHED_NOT_CRYPTOGRAPHICALLY_VERIFIED"
+                $item.attestation_file = $attestationFile
+            }
+            catch {
+                $item.attestation_fetch_status = "FETCH_ERROR: $($_.Exception.Message)"
+            }
         }
         else {
-            $signatureVerification.status = "FAILED_OR_UNSUPPORTED_LOCK_ONLY_VERIFICATION"
+            $item.attestation_fetch_status = "NO_ATTESTATION_URL"
         }
     }
-    catch {
-        $signatureVerification.attempted = $true
-        $signatureVerification.status = "ERROR"
-        $signatureVerification.error = $_.Exception.Message
+
+    $signatureVerification.verified_packages = @($Results | Where-Object registry_signature_verified -eq $true).Count
+    if ($signatureVerification.verified_packages -eq $signatureVerification.total_packages) {
+        $signatureVerification.status = "ALL_REGISTRY_ECDSA_SIGNATURES_VERIFIED"
+    }
+    else {
+        $signatureVerification.status = "ONE_OR_MORE_REGISTRY_SIGNATURES_NOT_VERIFIED"
     }
 }
-else {
-    $signatureVerification.status = "SKIPPED_HASH_GATE_FAILED"
+catch {
+    $signatureVerification.status = "ERROR"
+    $signatureVerification.error = $_.Exception.Message
 }
 
-$signatureVerification | ConvertTo-Json -Depth 20 |
+$signatureVerification | ConvertTo-Json -Depth 30 |
     Set-Content -LiteralPath (Join-Path $OutputDirectory "npm-signature-verification-status.json") -Encoding utf8
 
 $json = Join-Path $OutputDirectory "lumi-registry-audit.json"
@@ -225,22 +252,22 @@ $Results | Export-Csv -LiteralPath $csv -NoTypeInformation -Encoding utf8
 
 $passed = @($Results | Where-Object status -eq "HASH_MATCH").Count
 $failed = $Results.Count - $passed
+$verifiedSignatures = $signatureVerification.verified_packages
 @"
 LUMI NPM REGISTRY ARTIFACT AUDIT
 Version: $Version
 Packages: $($Results.Count)
 SHA-512 and SHA-1 matched: $passed
 Failed or incomplete: $failed
-npm signature/provenance verification: $($signatureVerification.status)
-npm CLI version: $($signatureVerification.npm_version)
-npm audit signatures exit code: $($signatureVerification.exit_code)
+Registry ECDSA signatures verified: $verifiedSignatures / $($Results.Count)
+Provenance attestation bundles fetched: $(@($Results | Where-Object attestation_fetch_status -eq "FETCHED_NOT_CRYPTOGRAPHICALLY_VERIFIED").Count) / $($Results.Count)
 
-Hash match proves downloaded bytes agree with the registry's published digest.
-The npm CLI verification status is recorded separately. Neither result alone
-establishes code safety, dependency closure, or license compliance.
+SHA-512/SHA-1 checks compare downloaded bytes to registry metadata.
+ECDSA verification validates npm registry signatures over package name, version
+and dist.integrity. Attestation bundles are preserved but require independent
+Sigstore verification before provenance can be marked verified.
 
-No packages were installed or extracted. A temporary package manifest and lockfile
-were created only as inputs to npm audit signatures.
+No npm packages were installed or extracted.
 "@ | Set-Content -LiteralPath $summary -Encoding utf8
 
 Write-Host (Get-Content -LiteralPath $summary -Raw)
