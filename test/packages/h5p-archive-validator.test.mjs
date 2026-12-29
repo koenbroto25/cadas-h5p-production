@@ -50,7 +50,7 @@ function makeZip(entries, options = {}) {
       descriptor.writeUInt32LE(config.badDescriptor ? (crc ^ 1) : crc, 0);
       descriptor.writeUInt32LE(compressed.length, 4);
       descriptor.writeUInt32LE(body.length, 8);
-      localParts.push(descriptor);
+      localParts.push(config.truncatedDescriptor ? descriptor.subarray(0, 8) : descriptor);
     }
 
     const central = Buffer.alloc(46);
@@ -69,7 +69,7 @@ function makeZip(entries, options = {}) {
     central.writeUInt32LE(offset, 42);
     centralParts.push(central, nameBytes, centralExtra);
     offset += 30 + nameBytes.length + localExtra.length + compressed.length
-      + (config.descriptor ? 12 + (config.descriptorSignature ? 4 : 0) : 0);
+      + (config.descriptor ? (config.truncatedDescriptor ? 8 : 12) + (config.descriptorSignature ? 4 : 0) : 0);
   }
   const centralBytes = Buffer.concat(centralParts);
   const eocd = Buffer.alloc(22);
@@ -183,16 +183,12 @@ test('rejects packages missing content.json or with invalid dependencies', () =>
   assert.throws(() => validateH5pArchive(makeZip([['h5p.json', bad], ['content/content.json', '{}']])), /invalid preloaded dependency/);
 });
 
-test('rejects corrupt CRC, truncated archives and descriptor record truncation', () => {
+test('rejects corrupt CRC, truncated archives and truncated data descriptors', () => {
   const zip = makeZip(validEntries);
   const corrupt = Buffer.from(zip);
   corrupt[30 + Buffer.byteLength('h5p.json')] ^= 0xff;
   assert.throws(() => validateH5pArchive(corrupt), /CRC32 mismatch/);
   assert.throws(() => validateH5pArchive(zip.subarray(0, 20)), /archive size outside allowed bounds/);
-  const descriptor = makeZip(validEntries, { entryOptions: { 'h5p.json': { descriptor: true } } });
-  const centralOffset = descriptor.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]));
-  const cut = Buffer.from(descriptor);
-  // Corrupt the descriptor signature/body while keeping the central directory structurally present.
-  cut[centralOffset - 1] ^= 0xff;
-  assert.throws(() => validateH5pArchive(cut), /data descriptor metadata mismatch/);
+  const descriptor = makeZip(validEntries, { entryOptions: { 'h5p.json': { descriptor: true, truncatedDescriptor: true } } });
+  assert.throws(() => validateH5pArchive(descriptor), /truncated ZIP data descriptor/);
 });
