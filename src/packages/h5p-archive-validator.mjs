@@ -20,6 +20,22 @@ function crc32(buffer) {
   }
   return (crc ^ 0xffffffff) >>> 0;
 }
+function validateExtraFields(buffer, start, length, label) {
+  const end = start + length;
+  if (end > buffer.length) fail(label + ' extra fields exceed archive bounds');
+  let cursor = start;
+  while (cursor < end) {
+    if (cursor + 4 > end) fail('malformed ' + label + ' extra field header');
+    const id = buffer.readUInt16LE(cursor);
+    const size = buffer.readUInt16LE(cursor + 2);
+    cursor += 4;
+    if (cursor + size > end) fail('malformed ' + label + ' extra field length');
+    // ZIP64 extra data is intentionally unsupported in this bounded PoC.
+    if (id === 0x0001) fail('ZIP64 extra fields are not supported');
+    cursor += size;
+  }
+  if (cursor !== end) fail('malformed ' + label + ' extra fields');
+}
 function safeName(raw) {
   if (!raw || raw.includes('\\') || raw.includes(String.fromCharCode(0)) || raw.startsWith('/') || /^[a-zA-Z]:/.test(raw)) fail('unsafe archive entry path');
   const normalized = raw.normalize('NFC');
@@ -83,6 +99,7 @@ export function validateH5pArchive(input, options = {}) {
     const localOffset = buffer.readUInt32LE(cursor + 42);
     const recordEnd = cursor + 46 + nameLength + extraLength + commentLength;
     if (recordEnd > eocdOffset) fail('central directory entry exceeds archive bounds');
+    validateExtraFields(buffer, cursor + 46 + nameLength, extraLength, 'central');
     if (diskStart !== 0 || localOffset === 0xffffffff || compressedSize === 0xffffffff || uncompressedSize === 0xffffffff) fail('split or ZIP64 entry is unsupported');
     if ((flags & 0x0001) !== 0 || (flags & 0x0040) !== 0) fail('encrypted entries are not supported');
     if (method !== 0 && method !== 8) fail('unsupported ZIP compression method');
@@ -119,7 +136,9 @@ export function validateH5pArchive(input, options = {}) {
     const localExtraLength = buffer.readUInt16LE(localOffset + 28);
     const localNameStart = localOffset + 30;
     const localNameEnd = localNameStart + localNameLength;
+    const localExtraStart = localNameEnd;
     const dataStart = localNameEnd + localExtraLength;
+    validateExtraFields(buffer, localExtraStart, localExtraLength, 'local');
     const dataEnd = dataStart + compressedSize;
     if (localNameEnd > centralOffset || dataEnd > centralOffset) fail('compressed entry exceeds archive bounds');
     const localNameBytes = buffer.subarray(localNameStart, localNameEnd);
@@ -134,7 +153,21 @@ export function validateH5pArchive(input, options = {}) {
       if (localCrc !== expectedCrc || localCompressedSize !== compressedSize || localUncompressedSize !== uncompressedSize) fail('local and central ZIP metadata differ');
     }
 
-    localRanges.push({ start: localOffset, end: dataEnd });
+    let recordEnd = dataEnd;
+    if ((flags & 0x0008) !== 0) {
+      // Data descriptor follows the compressed payload. Both signature-prefixed
+      // (16-byte) and signature-less (12-byte) ZIP descriptors are supported.
+      if (recordEnd + 12 > centralOffset) fail('truncated ZIP data descriptor');
+      const hasSignature = buffer.readUInt32LE(recordEnd) === 0x08074b50;
+      const descriptorStart = recordEnd + (hasSignature ? 4 : 0);
+      if (descriptorStart + 12 > centralOffset) fail('truncated ZIP data descriptor');
+      const descriptorCrc = buffer.readUInt32LE(descriptorStart);
+      const descriptorCompressed = buffer.readUInt32LE(descriptorStart + 4);
+      const descriptorUncompressed = buffer.readUInt32LE(descriptorStart + 8);
+      if (descriptorCrc !== expectedCrc || descriptorCompressed !== compressedSize || descriptorUncompressed !== uncompressedSize) fail('ZIP data descriptor metadata mismatch');
+      recordEnd = descriptorStart + 12;
+    }
+    localRanges.push({ start: localOffset, end: recordEnd });
     const compressed = buffer.subarray(dataStart, dataEnd);
     let body;
     try {
