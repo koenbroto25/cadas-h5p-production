@@ -11,6 +11,24 @@ This is a subordinate implementation/evidence note, not a roadmap. The sole auth
 - Node built-in test runner; CI remains DB-free.
 
 ## CI evidence
+
+- H5P CI run #10 SUCCESS (52576098603) on commit fbf0d538729a416fefbf4f68df8461989767adba.
+- H5P CI run #11 SUCCESS (52576196851) on commit 6900f24aaf230cd66ca969ce0941e14f91c47d52.
+- H5P CI run #12 SUCCESS (52576372324) on commit 5ba554511292d45693ea95164598338f68c5cfbd.
+- H5P CI run #13 SUCCESS (52576449318) on commit 681a29c2e7d310ba5c0036d574c26c0da72dfac8.
+- H5P CI run #14 SUCCESS must not be inferred: run 52577576814 failed on e57eac99 after the metadata regex issue. The corrected lifecycle contract was later committed and needs exact-SHA evidence.
+- H5P CI run 52577911712 SUCCESS on exact SHA c205660beb2cf37103ecbb77536e21eaa46cc221.
+- H5P CI run 52578939178 was QUEUED when the P2 boundary-hardening patch commit 31d334e511e522522bdc304b6454f6bc158f8013 was inspected; no pass is claimed for that SHA.
+
+## P2 boundary-hardening checkpoint (2026-12-30)
+- Commit `31d334e511e522522bdc304b6454f6bc158f8013` modifies `src/packages/h5p-archive-validator.mjs`.
+- ASCII filenames without ZIP UTF-8 bit 11 are accepted; non-ASCII legacy-encoded filenames without bit 11 are explicitly rejected rather than ambiguously decoded.
+- Local and central header flags/methods are compared; CRC/sizes in local headers are checked when no data descriptor is used.
+- ZIP local-entry byte ranges are sorted and checked for overlap.
+- CI run `52578939178` was observed QUEUED; the patch is not accepted until the exact SHA's CI is terminal SUCCESS.
+- The requested data-descriptor, symlink, compression-bomb and broader adversarial fixtures have not yet been merged/accepted. Existing test corpus remains synthetic and no genuine H5P package has been imported or rendered.
+
+
 - H5P CI run #10 SUCCESS (52576098603) on commit fbf0d538729a416fefbf4f68df8461989767adba: governance, syntax checks and unit/contract tests passed.
 - H5P CI run #11 SUCCESS (52576196851) on commit 6900f24aaf230cd66ca969ce0941e14f91c47d52: validator added to syntax checks; governance, syntax and unit/contract tests passed.
 - H5P CI run #12 SUCCESS (52576372324) on commit 5ba554511292d45693ea95164598338f68c5cfbd: evidence note updated; governance, syntax and unit/contract tests passed.
