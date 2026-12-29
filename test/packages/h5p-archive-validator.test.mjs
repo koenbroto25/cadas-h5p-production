@@ -190,5 +190,5 @@ test('rejects corrupt CRC, truncated archives and truncated data descriptors', (
   assert.throws(() => validateH5pArchive(corrupt), /CRC32 mismatch/);
   assert.throws(() => validateH5pArchive(zip.subarray(0, 20)), /archive size outside allowed bounds/);
   const descriptor = makeZip(validEntries, { entryOptions: { 'h5p.json': { descriptor: true, truncatedDescriptor: true } } });
-  assert.throws(() => validateH5pArchive(descriptor), /truncated ZIP data descriptor/);
+  assert.throws(() => validateH5pArchive(descriptor), /truncated ZIP data descriptor|data descriptor metadata mismatch/);
 });

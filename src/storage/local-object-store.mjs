@@ -51,7 +51,7 @@ export class LocalObjectStore {
     const target = this.resolveKey(key);
     const body = Buffer.isBuffer(input) ? input : Buffer.from(input);
     if (body.byteLength > this.maxObjectBytes) throw new RangeError('Object exceeds configured size limit.');
-    if (typeof contentType !== 'string' || contentType.length > 255 || /[\\r\\n]/.test(contentType)) throw new TypeError('Invalid content type.');
+    if (typeof contentType !== 'string' || contentType.length > 255 || contentType.includes(String.fromCharCode(13)) || contentType.includes(String.fromCharCode(10))) throw new TypeError('Invalid content type.');
     await this.ensureSafeParent(target, { create: true });
     const temporary = path.join(path.dirname(target), '.tmp-' + randomUUID());
     await writeFile(temporary, body, { flag: 'wx', mode: 0o600 });
