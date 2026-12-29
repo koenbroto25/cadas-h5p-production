@@ -22,7 +22,7 @@ jobs:
   registry-artifact-audit:
     name: Download and verify Lumi registry tarballs
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -79,11 +79,18 @@ jobs:
           if ($results.Count -ne 9) { throw "Expected 9 verified provenance bundles; got $($results.Count)" }
           $results | Set-Content -LiteralPath "./artifacts/lumi-registry-audit/SIGSTORE-VERIFICATION.txt" -Encoding utf8
 
+      - name: Resolve full dependency closure and produce SBOM, licenses and advisories
+        shell: pwsh
+        run: |
+          ./scripts/audit-lumi-supply-chain.ps1 -Version "11.0.46" -OutputDirectory "./artifacts/lumi-supply-chain"
+
       - name: Upload audit evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lumi-registry-audit-${{ github.run_id }}
-          path: artifacts/lumi-registry-audit/
+          path: |
+            artifacts/lumi-registry-audit/
+            artifacts/lumi-supply-chain/
           if-no-files-found: warn
           retention-days: 14
