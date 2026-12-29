@@ -42,7 +42,16 @@ export class LocalObjectStore {
         if (info.isSymbolicLink() || !info.isDirectory()) throw new Error('Storage path contains a symlink or non-directory component.');
       } catch (error) {
         if (error.code !== 'ENOENT' || !create) throw error;
-        await mkdir(current);
+        try {
+          await mkdir(current);
+        } catch (mkdirError) {
+          // Another concurrent writer may have created this directory.
+          if (mkdirError.code !== 'EEXIST') throw mkdirError;
+          const racedInfo = await lstat(current);
+          if (racedInfo.isSymbolicLink() || !racedInfo.isDirectory()) {
+            throw new Error('Storage path contains a symlink or non-directory component.');
+          }
+        }
       }
     }
   }
