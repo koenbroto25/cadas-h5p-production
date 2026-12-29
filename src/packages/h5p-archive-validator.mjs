@@ -63,6 +63,7 @@ export function validateH5pArchive(input, options = {}) {
 
   const files = new Map();
   const names = new Set();
+  const localRanges = [];
   let cursor = centralOffset;
   let totalUncompressed = 0;
 
@@ -84,10 +85,19 @@ export function validateH5pArchive(input, options = {}) {
     if (recordEnd > eocdOffset) fail('central directory entry exceeds archive bounds');
     if (diskStart !== 0 || localOffset === 0xffffffff || compressedSize === 0xffffffff || uncompressedSize === 0xffffffff) fail('split or ZIP64 entry is unsupported');
     if ((flags & 0x0001) !== 0 || (flags & 0x0040) !== 0) fail('encrypted entries are not supported');
-    if ((flags & 0x0800) === 0) fail('UTF-8 filename flag is required');
     if (method !== 0 && method !== 8) fail('unsupported ZIP compression method');
 
-    const rawName = buffer.toString('utf8', cursor + 46, cursor + 46 + nameLength);
+    const nameBytes = buffer.subarray(cursor + 46, cursor + 46 + nameLength);
+    const utf8Name = (flags & 0x0800) !== 0;
+    let rawName;
+    if (utf8Name) {
+      rawName = nameBytes.toString('utf8');
+      if (!Buffer.from(rawName, 'utf8').equals(nameBytes)) fail('invalid UTF-8 filename encoding');
+    } else {
+      // Accept ASCII names without the UTF-8 flag; reject ambiguous legacy bytes.
+      if ([...nameBytes].some((byte) => byte > 0x7f)) fail('non-UTF-8 non-ASCII filenames are unsupported');
+      rawName = nameBytes.toString('ascii');
+    }
     const name = safeName(rawName);
     const foldedName = name.toLocaleLowerCase('en-US');
     if (names.has(foldedName)) fail('duplicate archive entry name');
@@ -107,12 +117,24 @@ export function validateH5pArchive(input, options = {}) {
     if (localOffset + 30 > centralOffset || buffer.readUInt32LE(localOffset) !== LOCAL) fail('invalid local file header');
     const localNameLength = buffer.readUInt16LE(localOffset + 26);
     const localExtraLength = buffer.readUInt16LE(localOffset + 28);
-    const localName = buffer.toString('utf8', localOffset + 30, localOffset + 30 + localNameLength);
-    if (localName !== rawName) fail('local and central filenames differ');
-    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+    const localNameStart = localOffset + 30;
+    const localNameEnd = localNameStart + localNameLength;
+    const dataStart = localNameEnd + localExtraLength;
     const dataEnd = dataStart + compressedSize;
-    if (dataEnd > centralOffset) fail('compressed entry exceeds archive bounds');
+    if (localNameEnd > centralOffset || dataEnd > centralOffset) fail('compressed entry exceeds archive bounds');
+    const localNameBytes = buffer.subarray(localNameStart, localNameEnd);
+    if (!localNameBytes.equals(nameBytes)) fail('local and central filenames differ');
+    const localFlags = buffer.readUInt16LE(localOffset + 6);
+    const localMethod = buffer.readUInt16LE(localOffset + 8);
+    if (localFlags !== flags || localMethod !== method) fail('local and central ZIP flags or methods differ');
+    if ((flags & 0x0008) === 0) {
+      const localCrc = buffer.readUInt32LE(localOffset + 14);
+      const localCompressedSize = buffer.readUInt32LE(localOffset + 18);
+      const localUncompressedSize = buffer.readUInt32LE(localOffset + 22);
+      if (localCrc !== expectedCrc || localCompressedSize !== compressedSize || localUncompressedSize !== uncompressedSize) fail('local and central ZIP metadata differ');
+    }
 
+    localRanges.push({ start: localOffset, end: dataEnd });
     const compressed = buffer.subarray(dataStart, dataEnd);
     let body;
     try {
@@ -125,6 +147,10 @@ export function validateH5pArchive(input, options = {}) {
     cursor = recordEnd;
   }
   if (cursor !== centralOffset + centralSize) fail('central directory size mismatch');
+  localRanges.sort((a, b) => a.start - b.start);
+  for (let index = 1; index < localRanges.length; index += 1) {
+    if (localRanges[index].start < localRanges[index - 1].end) fail('overlapping ZIP local entry ranges');
+  }
 
   const manifestBytes = files.get('h5p.json');
   if (!manifestBytes) fail('root h5p.json manifest is required');
