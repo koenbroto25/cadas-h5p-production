@@ -11,8 +11,9 @@ This is a subordinate implementation/evidence note, not a roadmap. The sole auth
 - Node built-in test runner; CI remains DB-free.
 
 ## CI evidence
-- H5P CI run #10 SUCCESS (52576098603) on commit fb f0d538729a416fefbf4f68df8461989767adba: governance, syntax checks and unit/contract tests passed.
+- H5P CI run #10 SUCCESS (52576098603) on commit fbf0d538729a416fefbf4f68df8461989767adba: governance, syntax checks and unit/contract tests passed.
 - H5P CI run #11 SUCCESS (52576196851) on commit 6900f24aaf230cd66ca969ce0941e14f91c47d52: validator added to syntax checks; governance, syntax and unit/contract tests passed.
+- H5P CI run #12 SUCCESS (52576372324) on commit 5ba554511292d45693ea95164598338f68c5cfbd: evidence note updated; governance, syntax and unit/contract tests passed.
 - Earlier CI failures #7 and #9 were caused by defects in the synthetic ZIP test builder/assertion; both were corrected and are not accepted as passing evidence.
 
 ## Explicit limitations
