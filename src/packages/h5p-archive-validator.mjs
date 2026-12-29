@@ -153,21 +153,21 @@ export function validateH5pArchive(input, options = {}) {
       if (localCrc !== expectedCrc || localCompressedSize !== compressedSize || localUncompressedSize !== uncompressedSize) fail('local and central ZIP metadata differ');
     }
 
-    let recordEnd = dataEnd;
+    let localRecordEnd = dataEnd;
     if ((flags & 0x0008) !== 0) {
       // Data descriptor follows the compressed payload. Both signature-prefixed
       // (16-byte) and signature-less (12-byte) ZIP descriptors are supported.
-      if (recordEnd + 12 > centralOffset) fail('truncated ZIP data descriptor');
-      const hasSignature = buffer.readUInt32LE(recordEnd) === 0x08074b50;
-      const descriptorStart = recordEnd + (hasSignature ? 4 : 0);
+      if (localRecordEnd + 12 > centralOffset) fail('truncated ZIP data descriptor');
+      const hasSignature = buffer.readUInt32LE(localRecordEnd) === 0x08074b50;
+      const descriptorStart = localRecordEnd + (hasSignature ? 4 : 0);
       if (descriptorStart + 12 > centralOffset) fail('truncated ZIP data descriptor');
       const descriptorCrc = buffer.readUInt32LE(descriptorStart);
       const descriptorCompressed = buffer.readUInt32LE(descriptorStart + 4);
       const descriptorUncompressed = buffer.readUInt32LE(descriptorStart + 8);
       if (descriptorCrc !== expectedCrc || descriptorCompressed !== compressedSize || descriptorUncompressed !== uncompressedSize) fail('ZIP data descriptor metadata mismatch');
-      recordEnd = descriptorStart + 12;
+      localRecordEnd = descriptorStart + 12;
     }
-    localRanges.push({ start: localOffset, end: recordEnd });
+    localRanges.push({ start: localOffset, end: localRecordEnd });
     const compressed = buffer.subarray(dataStart, dataEnd);
     let body;
     try {
