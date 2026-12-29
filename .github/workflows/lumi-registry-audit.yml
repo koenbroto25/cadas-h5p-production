@@ -37,11 +37,47 @@ jobs:
           Write-Host "Commit: ${{ github.sha }}"
           Write-Host "No npm install or package extraction will be performed."
 
+      - name: Install Cosign for provenance verification
+        uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: "v3.1.5"
+
       - name: Fetch registry metadata and verify original tarballs
         shell: pwsh
         run: |
-          $version = "${{ inputs.version || '11.0.46' }}"
-          ./scripts/audit-lumi-registry.ps1 -Version $version -OutputDirectory "./artifacts/lumi-registry-audit"
+          ./scripts/audit-lumi-registry.ps1 -Version "11.0.46" -OutputDirectory "./artifacts/lumi-registry-audit"
+
+      - name: Cryptographically verify SLSA provenance bundles
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $attestationDir = "./artifacts/lumi-registry-audit/attestations"
+          $tarballDir = "./artifacts/lumi-registry-audit/tarballs"
+          $results = @()
+          $identity = '^https://github.com/Lumieducation/H5P-Nodejs-library/.github/workflows/ci.yml@refs/heads/master$'
+
+          foreach ($file in Get-ChildItem -LiteralPath $attestationDir -Filter "*-attestation.json") {
+            $data = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json
+            $slsa = @($data.attestations | Where-Object { $_.predicateType -eq "https://slsa.dev/provenance/v1" }) | Select-Object -First 1
+            if ($null -eq $slsa) { throw "SLSA provenance missing: $($file.Name)" }
+
+            $prefix = $file.BaseName -replace "-attestation$", ""
+            $tarball = Join-Path $tarballDir "$prefix.tgz"
+            if (-not (Test-Path -LiteralPath $tarball)) { throw "Tarball missing for $($file.Name)" }
+
+            $bundlePath = Join-Path $attestationDir "$prefix-slsa.sigstore.json"
+            $slsa.bundle | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $bundlePath -Encoding utf8
+
+            $output = & cosign verify-blob-attestation --bundle $bundlePath --new-bundle-format --certificate-oidc-issuer "https://token.actions.githubusercontent.com" --certificate-identity-regexp $identity --type "https://slsa.dev/provenance/v1" $tarball 2>&1
+            $exit = $LASTEXITCODE
+            $output | Out-File -FilePath (Join-Path $attestationDir "$prefix-cosign-verification.txt") -Encoding utf8
+            if ($exit -ne 0) { throw "Cosign provenance verification failed for $prefix (exit $exit): $($output -join ' ')" }
+            $results += "$prefix : VERIFIED"
+            Write-Host "$prefix : VERIFIED" -ForegroundColor Green
+          }
+
+          if ($results.Count -ne 9) { throw "Expected 9 verified provenance bundles; got $($results.Count)" }
+          $results | Set-Content -LiteralPath "./artifacts/lumi-registry-audit/SIGSTORE-VERIFICATION.txt" -Encoding utf8
 
       - name: Upload audit evidence
         if: always()
