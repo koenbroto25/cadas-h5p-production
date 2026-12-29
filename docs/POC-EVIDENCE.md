@@ -20,14 +20,13 @@ This is a subordinate implementation/evidence note, not a roadmap. The sole auth
 - H5P CI run 52577911712 SUCCESS on exact SHA c205660beb2cf37103ecbb77536e21eaa46cc221.
 - H5P CI run 52578939178 was QUEUED when the P2 boundary-hardening patch commit 31d334e511e522522bdc304b6454f6bc158f8013 was inspected; no pass is claimed for that SHA.
 
-## P2 boundary-hardening checkpoint (2026-12-30)
-- Commit `31d334e511e522522bdc304b6454f6bc158f8013` modifies `src/packages/h5p-archive-validator.mjs`.
-- ASCII filenames without ZIP UTF-8 bit 11 are accepted; non-ASCII legacy-encoded filenames without bit 11 are explicitly rejected rather than ambiguously decoded.
-- Local and central header flags/methods are compared; CRC/sizes in local headers are checked when no data descriptor is used.
-- ZIP local-entry byte ranges are sorted and checked for overlap.
-- CI run `52578939178` was observed QUEUED; the patch is not accepted until the exact SHA's CI is terminal SUCCESS.
-- The requested data-descriptor, symlink, compression-bomb and broader adversarial fixtures have not yet been merged/accepted. Existing test corpus remains synthetic and no genuine H5P package has been imported or rendered.
-
+## P2/P3 hardening checkpoint (2026-12-30)
+- P2 adversarial fixture batch is on H5P `main` at exact SHA `9f56f6b63cf07f64023edce927936acb15aaf51c`.
+- CI #25 / run `52582983234` — **SUCCESS** on that exact SHA. All 25 Node tests passed, including signed and unsigned data descriptors, descriptor metadata mismatch/truncation, symlink attributes, malformed local/central extra fields, ZIP64/encryption/unsupported compression rejection, invalid UTF-8 and ambiguous legacy filenames, traversal/case-collision paths, compression-ratio and total/per-file/count limits, CRC corruption and manifest/dependency checks.
+- Earlier runs #21–#24 failed on fixture assertion issues, content-type guard escaping, and a concurrent directory-creation race. These were diagnosed from logs and corrected before #25; they are not counted as passing evidence.
+- P3 now has a provider-neutral runtime adapter contract (`put/get/head`), reusable contract verifier, restart/readback checksum verification, immutable idempotency/conflict checks, concurrent same-byte and different-byte create tests, symlinked path rejection, and optional expected-checksum verification on reads.
+- Local adapter remains explicitly test-only. It is not a production storage provider, and symlink checks do not claim resistance to hostile local filesystem TOCTOU races.
+- Test corpus is entirely synthetic. No genuine H5P activity has been imported or rendered. P2/P3 are CI-verified PoC milestones, not full package compatibility or production storage acceptance.
 
 - H5P CI run #10 SUCCESS (52576098603) on commit fbf0d538729a416fefbf4f68df8461989767adba: governance, syntax checks and unit/contract tests passed.
 - H5P CI run #11 SUCCESS (52576196851) on commit 6900f24aaf230cd66ca969ce0941e14f91c47d52: validator added to syntax checks; governance, syntax and unit/contract tests passed.
@@ -43,10 +42,14 @@ This is a subordinate implementation/evidence note, not a roadmap. The sole auth
 - No database schema or Neon migration; metadata validation is an in-process contract only.
 - No deployment, paid service, cloud bucket, domain or Production DB mutation.
 
-## Engine provenance and licensing gate
-Public metadata remains inconsistent. npm currently lists @lumieducation/h5p-server 11.0.23 (GPL-3.0-or-later), while the official upstream release page lists v10.0.5 as latest. npm documentation says all packages in the monorepo are versioned together; React package metadata has also historically lagged the latest upstream release. The package is not a turnkey app: the maintainer describes it as a library that requires a custom server, persistence and HTTP endpoints. React/webcomponents need a compatible server for content retrieval, editor save and H5P AJAX endpoints.
-Disposition: do not install/adopt any Lumi package set until the v11.0.23 tarball provenance, gitHead/tag, publisher, integrity, complete matching package versions and per-package licenses are reconciled. GPL-3.0-or-later remains a distribution/legal review gate, not an automatic rejection or legal conclusion. No Lumi dependency is added.
+## Engine provenance and licensing gate (2026-12-30)
+- Upstream source review previously identified Lumi v11.0.46 and aligned package manifests at the matching upstream source revision. The reviewed server, Express, React, Web Components and related package manifests report the same version; the source package set requires Node.js >=22.12.0.
+- This source-level matrix is not equivalent to npm artifact provenance. The npm registry packument/tarball metadata could not be retrieved in this execution environment; therefore `dist.tarball`, `dist.integrity` (SHA-512), `gitHead`, publisher/maintainer identity, npm provenance attestations/signatures and tarball-to-tag correspondence remain **UNVERIFIED**.
+- Public search indexing showed a different npm-listed h5p-server version (11.0.23) and stale GitHub release-page indexing (v10.0.5), while the previously inspected upstream release API showed v11.0.46. These are inconsistent discovery surfaces, not sufficient evidence to select or install a package set.
+- The reviewed upstream tag/commit was unsigned (`verified:false`, reason `unsigned`). An unsigned Git tag does not by itself prove maliciousness, but it does not provide signed-tag verification.
+- Per-package license declarations in the reviewed source manifests are GPL-3.0-or-later. Complete transitive SBOM, license notices, advisories, npm publisher/provenance and redistribution obligations still require review.
+- **Disposition: P0 BLOCKED. Do not add or install any Lumi package until registry metadata and tarball integrity/provenance can be independently verified and reconciled with the exact upstream source commit.** No Lumi dependency has been added.
 
 ## Security test coverage
-Automated tests cover traversal-key rejection, immutable-key conflict, size limit, content-type header validation, checksum verification, process-restart readback and the archive checks above.
-Not yet covered: real H5P library dependency closure against an installed library registry, ZIP64, data-descriptor variants, adversarial archive corpus, MIME sniffing, SVG sanitization, malware scanning, isolated-origin/CSP browser tests, signed URL expiry/replay, object-store IAM and backup/restore.
+Automated synthetic tests cover archive traversal and case collisions, data-descriptor variants, symlink attributes, malformed extra fields, compression-ratio and uncompressed-size bounds, CRC verification, unsupported ZIP64/encryption/compression, immutable storage-key validation, concurrent immutable creates, restart/readback and checksum mismatch rejection.
+Still not covered/accepted: complete real-world H5P archive corpus, library dependency closure against an installed registry, malware scanning, MIME sniffing, SVG sanitization, isolated-origin/CSP browser tests, signed-grant expiry/replay, object-store IAM, production backup/restore and genuine Lumi interoperability.
