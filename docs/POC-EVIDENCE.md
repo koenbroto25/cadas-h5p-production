@@ -91,3 +91,22 @@ Still not covered/accepted: complete real-world H5P archive corpus, library depe
 - **P0 overall supply-chain closure: OPEN** pending complete transitive SBOM, optional/peer dependency reconciliation, all-license/notice review and advisory assessment.
 - No Lumi packages installed; P1 remains NOT STARTED until P0 overall closure is formally accepted.
 - This evidence does not prove the packages are free of vulnerabilities or malicious behavior; provenance proves the attested build/source relationship and artifact identity, not software safety.
+
+## Final P0 closure — supply-chain audit (2026-12-30)
+
+This decision supersedes the preliminary P0 BLOCKED/OPEN statements above, which accurately described the evidence available before the full hosted-runner audit.
+
+- **P0: PASS** for the exact nine-package Lumi 11.0.46 candidate, with the mandatory `underscore@1.13.8` transitive override recorded for P1.
+- Hosted Windows GitHub Actions audit run #8: `52587669956`, SUCCESS. H5P CI #38: `52587669975`, SUCCESS. Exact workflow commit: `4336f58cd2ea615bb945fbddc007fde9777d019e`.
+- Evidence artifact ID `18171628245`, SHA-256 `cf1c776d56cd7293972b6f4fa4789f385b9018e4e180bd6d65ee873f40d106cf`.
+- Nine direct tarballs: SHA-512 9/9, SHA-1 9/9, npm registry ECDSA signatures 9/9, Cosign SLSA provenance 9/9.
+- Complete npm lockfile-only dependency resolution: 317 unique package/version records; CycloneDX SBOM generated; npm registry license metadata retrieval 317/317; no missing license record after evidence-based reconciliation.
+- Baseline audit found nine high-severity dependency-path findings from one underlying advisory, `GHSA-qpx9-hpmf-5gmw` / `CVE-2026-27601`, because `jsonpath` resolved `underscore@1.13.6`.
+- An isolated candidate lockfile with `overrides.underscore = "1.13.8"` was generated and audited: **0 vulnerabilities**, including zero high and critical. The candidate uses registry integrity metadata for `underscore@1.13.8`.
+- License reconciliation: `@lumieducation/h5p-react@11.0.46` is classified `GPL-3.0-or-later` based on the exact tarball LICENSE file (SHA-256 `c53a65c2fd561c87eaabf1072ef5dcab8653042bc15308465f52413585eb6271`); `esprima@1.2.5` is reconciled to `BSD-2-Clause` using its legacy npm BSD declaration and historical license text. All nine Lumi packages are recorded GPL-3.0-or-later.
+- Mandatory P1 requirement: apply the exact `underscore@1.13.8` override in the consuming app's package manifest and committed lockfile, rerun npm audit/SBOM against that actual graph, and test compatibility. Do not install an unpatched baseline graph.
+- GPLv3 notice/source obligations require legal review before redistribution or release. The inventory is not a legal opinion.
+- No package was installed, extracted, or executed; no lifecycle scripts ran and no `node_modules` directory was created.
+- P1 remains NOT STARTED; E2E, isolated-origin security and release gates remain open. No Vercel deployment, Neon Production mutation, cloud provisioning or genuine Lumi export occurred.
+
+Full report: `docs/LUMI-SUPPLY-CHAIN-AUDIT.md`.
