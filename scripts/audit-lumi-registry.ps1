@@ -142,6 +142,81 @@ foreach ($Package in $Packages) {
     $Results.Add([pscustomobject]$row)
 }
 
+# Verify npm registry ECDSA signatures and Sigstore provenance without installing packages.
+$signatureVerification = [ordered]@{
+    attempted = $false
+    status = "NOT_RUN"
+    npm_version = $null
+    exit_code = $null
+    json_file = $null
+    stderr_file = $null
+    error = $null
+}
+if (@($Results | Where-Object status -ne "HASH_MATCH").Count -eq 0) {
+    try {
+        $verifyDir = Join-Path $OutputDirectory "npm-signature-verification"
+        New-Item -ItemType Directory -Force -Path $verifyDir | Out-Null
+        $packageJsonPath = Join-Path $verifyDir "package.json"
+        $lockPath = Join-Path $verifyDir "package-lock.json"
+        $verifyJson = Join-Path $verifyDir "npm-audit-signatures.json"
+        $verifyErr = Join-Path $verifyDir "npm-audit-signatures.stderr.txt"
+
+        $dependencies = [ordered]@{}
+        $lockPackages = [ordered]@{
+            "" = @{
+                name = "lumi-artifact-provenance-verification"
+                version = "1.0.0"
+                dependencies = @{}
+            }
+        }
+        foreach ($item in $Results) {
+            $dependencies[$item.package] = $Version
+            $lockPackages["node_modules/$($item.package)"] = @{
+                version = $Version
+                resolved = $item.tarball_url
+                integrity = $item.registry_sha512_sri
+            }
+        }
+        $lockPackages[""].dependencies = $dependencies
+        @{ name = "lumi-artifact-provenance-verification"; version = "1.0.0"; private = $true; dependencies = $dependencies } |
+            ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $packageJsonPath -Encoding utf8
+        @{ name = "lumi-artifact-provenance-verification"; version = "1.0.0"; lockfileVersion = 3; requires = $true; packages = $lockPackages } |
+            ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $lockPath -Encoding utf8
+
+        $npmVersion = (& npm --version 2>&1 | Out-String).Trim()
+        $signatureVerification.npm_version = $npmVersion
+        Push-Location $verifyDir
+        try {
+            & npm audit signatures --json --include-attestations 1> $verifyJson 2> $verifyErr
+            $verifyExit = $LASTEXITCODE
+        }
+        finally {
+            Pop-Location
+        }
+        $signatureVerification.attempted = $true
+        $signatureVerification.exit_code = $verifyExit
+        $signatureVerification.json_file = $verifyJson
+        $signatureVerification.stderr_file = $verifyErr
+        if ($verifyExit -eq 0) {
+            $signatureVerification.status = "VERIFIED_BY_NPM_CLI"
+        }
+        else {
+            $signatureVerification.status = "FAILED_OR_UNSUPPORTED_LOCK_ONLY_VERIFICATION"
+        }
+    }
+    catch {
+        $signatureVerification.attempted = $true
+        $signatureVerification.status = "ERROR"
+        $signatureVerification.error = $_.Exception.Message
+    }
+}
+else {
+    $signatureVerification.status = "SKIPPED_HASH_GATE_FAILED"
+}
+
+$signatureVerification | ConvertTo-Json -Depth 20 |
+    Set-Content -LiteralPath (Join-Path $OutputDirectory "npm-signature-verification-status.json") -Encoding utf8
+
 $json = Join-Path $OutputDirectory "lumi-registry-audit.json"
 $csv = Join-Path $OutputDirectory "lumi-registry-audit.csv"
 $summary = Join-Path $OutputDirectory "SUMMARY.txt"
@@ -156,12 +231,16 @@ Version: $Version
 Packages: $($Results.Count)
 SHA-512 and SHA-1 matched: $passed
 Failed or incomplete: $failed
+npm signature/provenance verification: $($signatureVerification.status)
+npm CLI version: $($signatureVerification.npm_version)
+npm audit signatures exit code: $($signatureVerification.exit_code)
 
 Hash match proves downloaded bytes agree with the registry's published digest.
-It does NOT independently prove publisher identity, cryptographic provenance,
-source-commit correspondence, dependency closure, license compliance, or safety.
+The npm CLI verification status is recorded separately. Neither result alone
+establishes code safety, dependency closure, or license compliance.
 
-Review signatures and attestations separately. No packages were installed or extracted.
+No packages were installed or extracted. A temporary package manifest and lockfile
+were created only as inputs to npm audit signatures.
 "@ | Set-Content -LiteralPath $summary -Encoding utf8
 
 Write-Host (Get-Content -LiteralPath $summary -Raw)
