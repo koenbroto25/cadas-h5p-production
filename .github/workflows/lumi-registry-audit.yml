@@ -1,0 +1,53 @@
+name: Lumi npm registry artifact audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact Lumi package version to audit
+        required: true
+        default: "11.0.46"
+        type: string
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/audit-lumi-registry.ps1"
+      - ".github/workflows/lumi-registry-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  registry-artifact-audit:
+    name: Download and verify Lumi registry tarballs
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Record runner and PowerShell version
+        shell: pwsh
+        run: |
+          $PSVersionTable | Out-String | Write-Host
+          Write-Host "Commit: ${{ github.sha }}"
+          Write-Host "No npm install or package extraction will be performed."
+
+      - name: Fetch registry metadata and verify original tarballs
+        shell: pwsh
+        run: |
+          $version = "${{ inputs.version || '11.0.46' }}"
+          ./scripts/audit-lumi-registry.ps1 -Version $version -OutputDirectory "./artifacts/lumi-registry-audit"
+
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumi-registry-audit-${{ github.run_id }}
+          path: artifacts/lumi-registry-audit/
+          if-no-files-found: warn
+          retention-days: 14
