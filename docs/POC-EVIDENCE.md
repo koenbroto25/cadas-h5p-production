@@ -53,3 +53,41 @@ This is a subordinate implementation/evidence note, not a roadmap. The sole auth
 ## Security test coverage
 Automated synthetic tests cover archive traversal and case collisions, data-descriptor variants, symlink attributes, malformed extra fields, compression-ratio and uncompressed-size bounds, CRC verification, unsupported ZIP64/encryption/compression, immutable storage-key validation, concurrent immutable creates, restart/readback and checksum mismatch rejection.
 Still not covered/accepted: complete real-world H5P archive corpus, library dependency closure against an installed registry, malware scanning, MIME sniffing, SVG sanitization, isolated-origin/CSP browser tests, signed-grant expiry/replay, object-store IAM, production backup/restore and genuine Lumi interoperability.
+
+## Lumi 11.0.46 registry artifact and provenance audit (2026-12-30)
+
+### Execution
+- Audit executed online in GitHub Actions on a hosted Windows runner (PowerShell 7.6.11), not on the operator's laptop.
+- Workflow: `.github/workflows/lumi-registry-audit.yml`; script: `scripts/audit-lumi-registry.ps1`.
+- Exact workflow run #4: `52585657313`, SUCCESS, head SHA `46cfeb475332fd59e1a8179e49f4b76b0929804d`.
+- Repository CI #31: run `52585654017`, SUCCESS on the same SHA.
+- Actions evidence artifact: `lumi-registry-audit-52585657313`, artifact ID `18172061646`, SHA-256 digest `2ab1b93aa0b03e633d2cafc00b01b87fc0e1625b36f579d303dab418189c1cc0`, retained by GitHub Actions for 14 days.
+- No Lumi package was installed or extracted. Only registry metadata, original tarballs and attestation bundles were downloaded.
+
+### Artifact integrity and signatures
+- Exact candidate: nine `@lumieducation/*` packages at `11.0.46`.
+- SHA-512 `dist.integrity` matched the locally computed SHA-512 for **9/9** tarballs.
+- SHA-1 `dist.shasum` matched the locally computed SHA-1 for **9/9** tarballs.
+- npm registry ECDSA signatures were independently verified against the public registry signing key for **9/9** packages.
+- npm publish metadata reports trusted publisher `GitHub Actions` with OIDC trusted-publisher records for all nine packages.
+- Cosign verified the SLSA provenance attestation bundles against the original tarball bytes for **9/9** packages. Expected certificate identity was the Lumi repository's `.github/workflows/ci.yml@refs/heads/master`; issuer was `https://token.actions.githubusercontent.com`.
+- All nine SLSA statements identify source repository `Lumieducation/H5P-Nodejs-library`, workflow `.github/workflows/ci.yml`, branch `master`, and resolved source commit `bd1f88a6fb1d7197c9dfce47156bc4c94fc44459`.
+
+### Source commit reconciliation
+- npm metadata `gitHead` for all nine packages is `26e254d5d1d6850a6137976f9b926822f518d5ae` (release tag `v11.0.46`).
+- The attested source commit `bd1f88a6fb1d7197c9dfce47156bc4c94fc44459` is the immediate parent of the release commit. The release commit changes version/changelog/package-lock metadata only (27 files; no implementation source files changed).
+- The attested source commit has the source implementation changes; the release commit applies the 11.0.46 version metadata. The one-commit difference is therefore reconciled, not an unexplained tarball/source mismatch.
+- Tarball manifests confirm all nine package names and versions are correct and require Node.js `>=22.12.0` and npm `>=9.0.0`.
+
+### License and dependency review findings
+- Eight tarball manifests declare `GPL-3.0-or-later`. All nine tarballs include a GPLv3 LICENSE file.
+- **Exception:** `@lumieducation/h5p-react@11.0.46` has no `license` field in the published package manifest/lockfile, although its tarball contains a GPLv3 LICENSE file. Treat this as a metadata discrepancy and retain the license text as evidence; obtain legal review before redistribution/integration.
+- The upstream release lockfile contains 1,731 package entries. A preliminary runtime dependency traversal rooted at the nine packages identifies 433 unique package entries, with 11 optional/peer dependency references not resolved by that traversal. This is a preliminary lockfile-derived inventory, not yet a complete independently verified SBOM.
+- Preliminary lockfile license distribution includes 3 entries with missing SPDX/license metadata (including h5p-react); license texts and exceptions for all transitive packages have not been individually verified.
+- A complete transitive SBOM, resolution of optional/peer references, license-text/notice review and vulnerability/advisory assessment are still outstanding.
+
+### Gate decision
+- **P0 registry artifact integrity, npm signature and SLSA provenance subgate: PASS (9/9).**
+- **P0 overall supply-chain closure: OPEN** pending complete transitive SBOM, optional/peer dependency reconciliation, all-license/notice review and advisory assessment.
+- No Lumi packages installed; P1 remains NOT STARTED until P0 overall closure is formally accepted.
+- This evidence does not prove the packages are free of vulnerabilities or malicious behavior; provenance proves the attested build/source relationship and artifact identity, not software safety.
