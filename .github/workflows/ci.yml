@@ -37,3 +37,48 @@ jobs:
         run: npm run check
       - name: Unit and contract tests
         run: npm test
+
+  lumi-consuming-graph:
+    name: Lumi consuming graph — lock, audit, SBOM and import smoke test
+    if: github.event_name == 'push' && contains(github.event.head_commit.modified, 'package.json') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Resolve exact dependency graph and generate lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Clean install from generated lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Audit actual consuming dependency graph
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > npm-audit.json
+          audit_exit=$?
+          set -e
+          echo "npm_audit_exit_code=$audit_exit" >> "$GITHUB_OUTPUT"
+          node --input-type=module -e "import fs from 'node:fs'; const a=JSON.parse(fs.readFileSync('npm-audit.json','utf8')); const v=a.metadata?.vulnerabilities ?? {}; console.log(JSON.stringify({vulnerabilities:v, advisories:a.advisories ? Object.keys(a.advisories).length : null},null,2));"
+        id: audit
+      - name: Generate CycloneDX SBOM
+        run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
+      - name: Lumi runtime and browser-entry smoke test
+        run: |
+          node --input-type=module -e "await import('@lumieducation/h5p-server'); console.log('h5p-server import PASS')"
+          node --input-type=module -e "console.log('h5p-webcomponents entry:', import.meta.resolve('@lumieducation/h5p-webcomponents'))"
+      - name: Upload lockfile and supply-chain evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumi-consuming-graph-evidence-${{ github.sha }}
+          path: |
+            package-lock.json
+            npm-audit.json
+            sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 14
