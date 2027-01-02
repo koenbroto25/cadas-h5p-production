@@ -87,6 +87,32 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+
+  lumi-browser-assets:
+    name: Acquire and verify pinned Lumi browser assets (local PoC artifact)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Acquire immutable Core and Editor source archives
+        shell: bash
+        run: bash scripts/acquire-lumi-browser-assets.sh /tmp/cadas-h5p-browser-assets
+      - name: Verify every required Lumi asset path and generate hashes
+        run: node scripts/verify-lumi-browser-assets.mjs /tmp/cadas-h5p-browser-assets
+      - name: Upload local-only browser asset bundle and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumi-browser-assets-${{ github.sha }}
+          path: /tmp/cadas-h5p-browser-assets
+          if-no-files-found: error
+          retention-days: 7
+
   commit-verified-lumi-evidence:
     name: Commit verified lockfile and supply-chain evidence
     needs: lumi-consuming-graph

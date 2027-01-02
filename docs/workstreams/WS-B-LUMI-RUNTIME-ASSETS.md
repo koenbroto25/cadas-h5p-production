@@ -1,7 +1,7 @@
 # WS-B — Lumi Browser Runtime and Assets
 
 Date: 2027-01-02  
-Status: LUMI SOURCE + ASSET LISTS PINNED / CORE-EDITOR ARCHIVES AND BROWSER EXECUTION OPEN
+Status: IMMUTABLE SOURCE CANDIDATES IDENTIFIED / AUTOMATED ASSET ACQUISITION ADDED / BROWSER ACCEPTANCE OPEN
 
 ## Exact source reviewed
 Lumi upstream repository tag `v11.0.46` (annotated tag peeled to immutable commit `26e254d5d1d6850a6137976f9b926822f518d5ae`):
@@ -28,6 +28,28 @@ The exact manifests declare both packages version 11.0.46 and GPL-3.0-or-later. 
 Exact `editorAssetList.json` and `playerAssetList.json` were reviewed from the pinned Lumi source. Player Core requires `js/jquery.js`, `js/h5p.js`, event dispatcher, xAPI event/API, content type, confirmation dialog, action bar, request queue and tooltip scripts, plus the listed Core CSS. Editor additionally requires the editor framework scripts, English language file, Hub client, semantic/form widgets, CKEditor, cropper, date picker and editor CSS. The manifests are retained upstream; no files have yet been staged into this repository.
 
 Core API target is 1.28. The official `h5p/h5p-php-library` tag `1.28.0` resolves to `2aeb0b83fa603e331381b3a6b8bf42c3773ba140` (GPL-3.0). The H5P editor PHP library repository currently exposes source but no verified matching 1.28 release tag in this review; its asset archive and compatible immutable ref remain OPEN. The Lumi `h5p-editor-php-library` assets are a separate package and must not be confused with the Node package's own editor asset list.
+
+## Additional immutable source review — 2027-01-02
+
+The exact Lumi source tree at `26e254d5d1d6850a6137976f9b926822f518d5ae` places the authoritative asset manifests at:
+- `packages/h5p-server/src/playerAssetList.json` (blob `c7594151941b62cd4440950386fc2a14d814d87f`)
+- `packages/h5p-server/src/editorAssetList.json` (blob `94f07dbb73a81e44632d7f67bdf2ec95463e17fa`)
+
+The manifests were fetched and reviewed. Player requires the Core jQuery/H5P runtime, event dispatcher, xAPI, content type, confirmation/action bar, request queue, tooltip and Core CSS. Editor adds the editor framework, English language, Hub client, semantic/form widgets, CKEditor and editor CSS.
+
+Pinned Core source:
+- Repository: `h5p/h5p-php-library`
+- Immutable ref: `2aeb0b83fa603e331381b3a6b8bf42c3773ba140`
+- Packagist version: `1.28.0`
+- License metadata: GPL-3.0.
+
+Editor source candidate:
+- Repository: `h5p/h5p-editor-php-library`
+- Immutable candidate ref: `ae7fdd2f9d230ee4a47859a08f1de8641a26bdaa` (upstream commit reviewed; no matching numbered release tag was established).
+- The current `composer.json` reports GPL-3.0 while the repository README states MIT for code and Apache-2.0 for Open Sans. This is an unresolved provenance/licensing conflict; do not treat it as legal clearance.
+- Compatibility of this editor candidate with Core API 1.28 and Lumi 11.0.46 remains unverified until real browser execution.
+
+An automated acquisition/verification pipeline is being added to CI. It downloads both archives by immutable commit, checks every path required by the pinned Lumi player/editor asset lists, hashes every staged file and emits a provenance manifest. The resulting bundle is a short-retention CI artifact for local synthetic PoC only; it is not committed as binary content and is not approved for redistribution.
 
 ## Current limitation
 This source/API review is not a browser test. Core and Editor runtime asset files are not yet pinned as a complete immutable, licensed asset set. Browser component entry resolution in CI does not render an activity.
