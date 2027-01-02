@@ -155,6 +155,17 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Bundle Lumi Web Components into a browser-loadable IIFE
+        env:
+          WEBPACK_ROOT: /tmp/h5p-components-source/node_modules
+        run: node scripts/build-h5p-webcomponents-bundle.mjs
+      - name: Upload browser-loadable Web Components bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: h5p-webcomponents-bundle-${{ github.sha }}
+          path: /tmp/h5p-webcomponents.bundle.js
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload rebuilt runtime fixture for browser E2E
         uses: actions/upload-artifact@v4
         with:
@@ -194,6 +205,11 @@ jobs:
         with:
           name: synthetic-multichoice-runtime-${{ github.sha }}
           path: /tmp/ws-d
+      - name: Download bundled Lumi Web Components
+        uses: actions/download-artifact@v4
+        with:
+          name: h5p-webcomponents-bundle-${{ github.sha }}
+          path: /tmp/h5p-webcomponents
       - name: Resolve lockfile and install pinned dependencies
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci --no-audit --no-fund
       - name: Install pinned Playwright Chromium
@@ -201,6 +217,7 @@ jobs:
       - name: Execute browser authoring and playback vertical slice
         env:
           H5P_BROWSER_TEST: "1"
+          H5P_WEBCOMPONENTS_BUNDLE: /tmp/h5p-webcomponents/h5p-webcomponents.bundle.js
           H5P_FIXTURE_PATH: /tmp/ws-d/CADAS-MultiChoice-1.16.27.synthetic.h5p
           H5P_CORE_PATH: /tmp/lumi-assets/core
           H5P_EDITOR_PATH: /tmp/lumi-assets/editor

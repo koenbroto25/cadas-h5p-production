@@ -60,7 +60,9 @@ runtime.editor.uploadPackage = async (...args) => {
 
 const require = createRequire(import.meta.url);
 const testScriptsDir = path.dirname(fileURLToPath(import.meta.url));
-const webcomponentsBundle = require.resolve('@lumieducation/h5p-webcomponents');
+const webcomponentsBundle = process.env.H5P_WEBCOMPONENTS_BUNDLE
+  ? path.resolve(process.env.H5P_WEBCOMPONENTS_BUNDLE)
+  : require.resolve('@lumieducation/h5p-webcomponents');
 runtime.app.get('/__test/webcomponents.js', (_req, res) => res.sendFile(webcomponentsBundle));
 runtime.app.get('/__test/browser-page.js', (_req, res) =>
   res.sendFile(path.join(testScriptsDir, 'h5p-browser-test-page.js'))

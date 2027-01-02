@@ -1,9 +1,9 @@
 (() => {
   window.__h5pEvents = [];
-  const candidates = Object.keys(window).map((key) => {
+  const candidates = Object.getOwnPropertyNames(window).map((key) => {
     try { return window[key]; } catch { return null; }
   });
-  const api = candidates.find((value) => value && typeof value.defineElements === 'function');
+  const api = window.H5PWebComponents || candidates.find((value) => value && typeof value.defineElements === 'function');
   if (!api) {
     document.body.dataset.error = 'webcomponents-api-not-found';
     throw new Error('Lumi Web Components UMD export was not found on window.');
