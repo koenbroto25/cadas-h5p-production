@@ -121,3 +121,15 @@ The deterministic fixture build now:
 5. Records source commit, command, bytes and SHA-256 for both derived assets in package evidence.
 
 No placeholder/stub assets are introduced. The package upload/restart acceptance remains OPEN until the next real HTTP integration run passes.
+
+
+## Paket 3 — Official package upload passes; save payload fixture corrected (2027-01-02)
+
+The latest real HTTP run passed:
+- Pinned Core/Editor acquisition and asset-path verification.
+- H5P.Components build from its immutable source archive.
+- Deterministic fixture rebuild.
+- Official Lumi `library-upload` action (the actual synthetic MultiChoice package was accepted and its library closure installed).
+- Official AJAX library metadata lookup.
+
+The next assertion reached the CADAS save endpoint but returned 500 because the integration test incorrectly read the main library identifier from `content/content.json`. In the H5P package contract, the main library is `h5p.json.mainLibrary`; `content/content.json` contains metadata and parameters. The test now uses the correct authoritative field. This is a test fixture correction, not a server validation bypass. Save/reload/player/range/restart remain OPEN until a passing exact-SHA run.
