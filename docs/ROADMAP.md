@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.5
+- Versi: 1.6
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: membangun aplikasi H5P Production dengan Lumi sebagai engine terintegrasi; bukan menyalin demo upstream.
@@ -131,10 +131,10 @@ Paralel berarti analisis, audit, test specification, dan paket independen dapat 
 1. M1-A: rekonsiliasi seluruh dokumen HP1 terhadap lockfile, audit, SBOM dan CI #54.
 2. M1-B: audit lisensi semua 107 komponen, telusuri komponen UNKNOWN, catat GPL obligations dan notice/source distribution implications; bukan legal opinion.
 3. M1-C: review install/build scripts untuk dependency graph; tentukan apakah `--ignore-scripts` aman/layak atau perlu controlled allowlist. Jangan menjalankan script tidak dipercaya tanpa inspeksi.
-4. M1-D: jalankan Web Components 11.0.46 di browser sungguhan dan buktikan editor/player registration, load/save callbacks, events, serta failure behavior.
-5. M1-E: tetapkan minimum content type (Multiple Choice kandidat) dan dependency closure yang diperlukan, dengan versi/lisensi terverifikasi.
+4. M1-D: jalankan Web Components 11.0.46 di browser sungguhan. Karena package mensyaratkan custom H5P server untuk editor/player data, save endpoint dan core AJAX endpoints, bangun dahulu adapter/server foundation minimum HP2, lalu buktikan registration, render, callbacks, events dan failure behavior.
+5. M1-E: tetapkan minimum content type (Multiple Choice kandidat), exact library archives dan dependency closure; metadata dari default branch saja belum cukup.
 
-**M1 exit:** browser editor dan player benar-benar ter-render dan berfungsi dengan synthetic content; callback/event tests lulus; package/library closure terdokumentasi; dependency/license/install-script review selesai; CI exact-SHA SUCCESS. Browser-entry resolution saja bukan browser execution.
+**M1 exit:** browser editor dan player benar-benar ter-render dan berfungsi dengan synthetic content melalui minimum CADAS-owned H5P server adapter; callback/event tests lulus; package/library archive closure immutable dan terdokumentasi; dependency/license/install-script review selesai; CI exact-SHA SUCCESS. Browser-entry resolution saja bukan browser execution. M1-D secara eksplisit memerlukan HP2 adapter foundation sebagai dependency teknis.
 
 ### M2 — CADAS authoring vertical slice
 
@@ -188,9 +188,12 @@ Stop if selected Lumi version cannot be reconciled or graph fails provenance/lic
 | Storage adapter contract | PARTIAL PoC PASS | Real editor content persistence and restart test |
 | Lumi 11.0.46 provenance candidate | P0 PASS | Apply override and audit actual consuming graph |
 | Lumi consuming package selection | PROVISIONAL | `h5p-server` + `h5p-webcomponents` 11.0.46; see integration decision |
-| Consuming lockfile / actual graph audit | PASS (bounded CI evidence) | Lockfile pinned; clean install; zero-vulnerability audit; SBOM committed; see `docs/evidence/hp1/` |
+| Consuming lockfile / actual graph audit | PASS (bounded CI evidence) | Lockfile pinned; clean normal npm ci; zero-vulnerability audit; SBOM committed; see `docs/evidence/hp1/` |
 | Laptop upstream Lumi demo | PASS | Retain reference evidence; do not copy node_modules |
-| CADAS Lumi consuming app | HP1 IN PROGRESS | Finish license/install-script/browser review, then implement CADAS adapter |
+| CADAS Lumi consuming app | HP1 IN PROGRESS | GPL distribution review, browser execution and minimum CADAS server adapter |
+| HP1 license/install-script evidence | TECHNICAL INVENTORY PARTIAL PASS | BSD-2-Clause UNKNOWN resolution recorded; GPL review open; CI normal npm ci passed |
+| M1 Multiple Choice library candidate | PARTIAL / NOT PINNED | Resolve immutable archives, checksums, license and editor/runtime closure |
+| M1 browser editor/player runtime | BLOCKED BY HP2 SERVER ADAPTER | Implement minimal CADAS-owned H5P endpoints, then run real browser render/callback tests |
 | CADAS editor/player | NOT STARTED | HP2 |
 | Library/content-type management | NOT STARTED | HP3 |
 | Durable storage | NOT STARTED | HP5; provider decision later |
@@ -199,6 +202,15 @@ Stop if selected Lumi version cannot be reconciled or graph fails provenance/lic
 | Production release | NO-GO | HP8 |
 
 ## 9. Change log
+
+### 1.6 — 2027-01-02
+- M1-A selesai secara dokumentasi: LUMI-INTEGRATION-DECISION.md direkonsiliasi dengan lockfile, audit, SBOM dan CI #54; blocker lockfile lama dihapus.
+- M1-B technical inventory: esprima@1.2.5 UNKNOWN pada SBOM ditelusuri ke LICENSE.BSD pada exact upstream tag 1.2.5 dan direview sebagai BSD-2-Clause; GPL distribution review tetap terbuka.
+- M1-C: lockfile tidak menandai dependency hasInstallScript dan root manifest tidak memiliki install lifecycle hooks. CI kini mengassert fakta tersebut dan menjalankan npm ci normal tanpa --ignore-scripts.
+- M1-E partial: dependency identifiers Multiple Choice sudah diinventarisasi; exact immutable H5P library archives dan full closure belum disahkan.
+- CI #56 SUCCESS pada exact SHA ec921c7c68016b74bf229d18d565e27758d10def, termasuk clean npm ci normal, audit, SBOM dan baseline tests.
+- M1-D belum selesai: Lumi Web Components memerlukan custom H5P server endpoints. Browser entry resolution bukan render; adapter foundation dari HP2 harus dibuat sebelum browser editor/player end-to-end dapat dibuktikan.
+- M1 tetap IN PROGRESS; tidak ada klaim M1 PASS atau production readiness.
 
 ### 1.5 — 2027-01-02
 - Menambahkan rancangan maraton paralel WS-A sampai WS-F dan milestone M1–M5.
