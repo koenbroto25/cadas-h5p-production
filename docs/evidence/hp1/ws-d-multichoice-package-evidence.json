@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "workflowRunId": 53307705077,
+  "fixture": "CADAS-MultiChoice-1.16.27.synthetic.h5p",
+  "bytes": 5884154,
+  "sha256": "9ba1ace26b534e8a4b11e3a89cf5b6783a3c367276c753ae6b74a7371293ce9a",
+  "zipEntries": 386,
+  "totalUncompressedBytes": 7822543,
+  "mainLibrary": "H5P.MultiChoice",
+  "runtimeLibraries": [
+    "H5P.MultiChoice",
+    "FontAwesome",
+    "H5P.JoubelUI",
+    "H5P.Question",
+    "H5P.Components",
+    "H5P.Transition",
+    "H5P.FontIcons",
+    "jQuery.ui"
+  ],
+  "editorLibraries": [
+    "H5PEditor.RangeList",
+    "H5PEditor.ShowWhen",
+    "H5PEditor.TableList"
+  ],
+  "dependencyEdgeCount": 13,
+  "dependencyClosureComplete": true,
+  "validator": {
+    "maxEntries": 512,
+    "passed": true,
+    "test": "test/packages/genuine-multichoice-package.integration.test.mjs"
+  },
+  "scope": "synthetic package validation only; no browser render or live Lumi server persistence/import-export round-trip claimed"
+}

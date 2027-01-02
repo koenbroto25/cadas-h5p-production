@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { validateH5pArchive } from '../../src/packages/h5p-archive-validator.mjs';
 
 const fixturePath = process.env.H5P_FIXTURE_PATH;
+const expectedAllLibraries = ['H5P.MultiChoice', 'FontAwesome', 'H5P.JoubelUI', 'H5P.Question', 'H5P.Components', 'H5P.Transition', 'H5P.FontIcons', 'jQuery.ui', 'H5PEditor.RangeList', 'H5PEditor.ShowWhen', 'H5PEditor.TableList'];
 const expectedRuntime = [
   'H5P.MultiChoice', 'FontAwesome', 'H5P.JoubelUI', 'H5P.Question',
   'H5P.Components', 'H5P.Transition', 'H5P.FontIcons', 'jQuery.ui',
@@ -19,6 +20,11 @@ test('accepts the genuine-source synthetic MultiChoice package and complete runt
   assert.equal(result.manifest.mainLibrary, 'H5P.MultiChoice');
   const dependencies = result.manifest.preloadedDependencies.map((item) => item.machineName);
   for (const name of expectedRuntime) assert.ok(dependencies.includes(name), `missing runtime dependency: ${name}`);
+  for (const name of expectedAllLibraries) {
+    const prefix = `${name}-`;
+    assert.ok(result.files.some((path) => path.startsWith(prefix) && path.endsWith('/library.json')),
+      `missing packaged library source: ${name}`);
+  }
   for (const name of expectedRuntime) {
     const prefix = `${name}-`;
     assert.ok(result.files.some((path) => path.startsWith(prefix) && path.endsWith('/library.json')),

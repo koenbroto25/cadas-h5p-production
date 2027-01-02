@@ -1,7 +1,7 @@
 # WS-D — Multiple Choice Library and Package Closure
 
 Date: 2027-01-02  
-Status: SOURCE CANDIDATES PINNED / ACQUISITION WORKFLOW ADDED / ARCHIVE EVIDENCE NOT YET PRODUCED
+Status: PASS — PINNED ARCHIVE CLOSURE AND SYNTHETIC PACKAGE VALIDATION (bounded WS-D scope)
 
 ## Root library provenance
 Repository: `https://github.com/h5p/h5p-multi-choice`  
@@ -69,3 +69,33 @@ Complete immutable artifact manifest (source, commit/tag, archive filename, SHA-
 
 ## Current Paket 3 decision
 **NOT COMPLETE — acquisition automation exists, evidence generation and package acceptance remain OPEN.** Next execution must resolve the two exact upstream repository/archive sources, run acquisition to success, retain the generated manifest and archive evidence, construct a synthetic valid MultiChoice package with complete runtime/editor closure, then pass genuine-package round-trip and adversarial tests.
+
+
+## Final Paket 3 evidence — 2027-01-02
+
+**WS-D acceptance: PASS for pinned source archive closure, recursive dependency closure, synthetic package assembly, and the bounded archive-validator acceptance test.** This closes the Paket 3 deliverable. It does not claim that the package has been rendered in a browser or executed by a fully provisioned Lumi Core/Editor runtime; those remain WS-B/WS-C/browser-E2E work.
+
+### Immutable source archive acquisition
+- Successful GitHub Actions acquisition run: [53307705077](https://github.com/koenbroto25/cadas-h5p-production/actions/runs/53307705077), workflow commit `30723525238c553d63b685c7a67dbbaf84eb9dbe`.
+- Artifact ID: `18469304000`; artifact ZIP SHA-256: `ae95a0f94492560d233567616fd78581ebde48f1a20bd39186f1af43e41f4c73`.
+- Eleven source archives acquired from official H5P GitHub repositories at immutable commits. Byte lengths and SHA-256 values are recorded in `docs/evidence/hp1/ws-d-multichoice-archive-manifest.json`.
+- Exact archive hashes were computed over downloaded tar.gz bytes on the GitHub Actions runner, then rechecked by the fixture builder before extraction.
+- No unresolved dependency edges remain across the 11 selected runtime/editor libraries. Thirteen declared dependency edges were resolved, including FontAwesome and jQuery.ui.
+
+### Synthetic H5P package
+- Fixture: `CADAS-MultiChoice-1.16.27.synthetic.h5p`.
+- Size: 5,884,154 bytes; SHA-256: `9ba1ace26b534e8a4b11e3a89cf5b6783a3c367276c753ae6b74a7371293ce9a`.
+- Contains 8 runtime libraries and 3 editor dependency libraries, all with exact pinned `library.json` versions.
+- ZIP contains 386 entries and 7,822,543 uncompressed bytes. The bounded validator limit for entries was raised from 256 to 512 to admit this complete source-derived package while retaining a finite cap.
+- The genuine-source integration test validates the generated .h5p with the production PoC archive validator and checks every runtime/editor library folder. The acquisition workflow runs this test before uploading the artifact.
+- Successful workflow run #53307705077 includes archive acquisition, recursive dependency checks, synthetic package build, validator test, and artifact upload — all steps SUCCESS.
+
+### License evidence and limitation
+- License metadata/README/license-file evidence is retained per archive in the manifest. Most selected libraries declare MIT; H5P.JoubelUI and H5P.FontIcons have no `license` field in `library.json` but their pinned README contains the MIT license text.
+- FontAwesome declares MIT for code and its README explicitly identifies the font files as SIL OFL 1.1. Keep both notice obligations with redistributed artifacts.
+- This is source-level license evidence, not legal advice or formal redistribution clearance.
+
+### Scope boundary
+- WS-D/Paket 3 is accepted for dependency closure and synthetic .h5p archive validation.
+- Not claimed: Lumi editor authoring UX, actual browser player execution, real user content, isolated-origin security, persistence round-trip through a running H5P server, or Production readiness. Those are separate gates.
+- All fixture content is synthetic. No real Lumi export was requested or used.

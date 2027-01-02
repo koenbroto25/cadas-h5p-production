@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-02",
+  "workflow": {
+    "name": "WS-D official library source acquisition",
+    "runId": 53307705077,
+    "commit": "30723525238c553d63b685c7a67dbbaf84eb9dbe",
+    "conclusion": "success",
+    "artifactId": 18469304000,
+    "artifactName": "ws-d-official-source-archives-30723525238c553d63b685c7a67dbbaf84eb9dbe",
+    "artifactZipBytes": 11589030,
+    "artifactZipSha256": "ae95a0f94492560d233567616fd78581ebde48f1a20bd39186f1af43e41f4c73"
+  },
+  "archives": [
+    {
+      "name": "H5P.MultiChoice",
+      "repository": "h5p/h5p-multi-choice",
+      "commit": "d9c8cd3077a1728b65802ea037a085d1ec369b66",
+      "version": "1.16.27",
+      "archiveBytes": 104620,
+      "archiveSha256": "56ad44d6ccd002a36f3e6a3cea1284e6ae7ad726833e1e48d5018ac78e90ede8",
+      "licenseEvidence": "MIT"
+    },
+    {
+      "name": "H5P.JoubelUI",
+      "repository": "h5p/h5p-joubel-ui",
+      "commit": "d056c368743df6782f86e1800a1ebdcf061e897c",
+      "version": "1.3.46",
+      "archiveBytes": 22961,
+      "archiveSha256": "6ed5c0b6e9e44862b21a38b720e7f974848f306479f3a0f0fe139b92508a0cf0",
+      "licenseEvidence": "README MIT; library.json has no license field"
+    },
+    {
+      "name": "H5P.Question",
+      "repository": "h5p/h5p-question",
+      "commit": "bd6116ecbb685fd8d33e18eb883d5e16a1140fe5",
+      "version": "1.5.57",
+      "archiveBytes": 21630,
+      "archiveSha256": "1642ed7e5e03e316e5d84bd4f69093898a09c6899b3be6e2c8d081b0ca8c1e65",
+      "licenseEvidence": "MIT"
+    },
+    {
+      "name": "H5P.Components",
+      "repository": "h5p/h5p-components",
+      "commit": "af93dd77629d7baa68049d680f5181167b3c763b",
+      "version": "1.0.102",
+      "archiveBytes": 4879508,
+      "archiveSha256": "bece9da6a882e3f0b4d1aecdf5f30ce526e9bf7278b8018a3978522968489202",
+      "licenseEvidence": "MIT"
+    },
+    {
+      "name": "H5P.Transition",
+      "repository": "h5p/h5p-transition",
+      "commit": "ee4941848f935d380c4e6be3a718c6e758efd688",
+      "version": "1.0.4",
+      "archiveBytes": 2792,
+      "archiveSha256": "9a6dd0c253b1cc1c3a727721c143540c7a12d618c9c64f4ca435999d41937bf8",
+      "licenseEvidence": "MIT"
+    },
+    {
+      "name": "H5P.FontIcons",
+      "repository": "h5p/h5p-font-icons",
+      "commit": "316028634ddcda542ac9f5a8a9eda2b9ad1d22d9",
+      "version": "1.0.6",
+      "archiveBytes": 43460,
+      "archiveSha256": "26f9fcd7f31f7ca0fc9ad34162f1d1a1ae5e8eb87336cd6d586e0c797351446b",
+      "licenseEvidence": "README MIT; library.json has no license field"
+    },
+    {
+      "name": "H5PEditor.RangeList",
+      "repository": "h5p/h5p-editor-range-list",
+      "commit": "3f8910b290cc5efa6dacbfb081a478524aa3f18d",
+      "version": "1.0.13",
+      "archiveBytes": 9276,
+      "archiveSha256": "a1f86e4422219ac7d6b9d7248d368df67cb8bb8024fd973b4aaa8da6e1473343",
+      "licenseEvidence": "MIT"
+    },
+    {
+      "name": "H5PEditor.ShowWhen",
+      "repository": "h5p/h5p-editor-show-when",
+      "commit": "93678737300e084cb9390a691d3e1ad4e793fbaa",
+      "version": "1.0.9",
+      "archiveBytes": 3994,
+      "archiveSha256": "1d693c8950e9487357195961c5945b9f182b380ca0352ef32d1049c9d95342ba",
+      "licenseEvidence": "MIT"
+    },
+    {
+      "name": "H5PEditor.TableList",
+      "repository": "h5p/h5p-editor-table-list",
+      "commit": "0309d50fe50b008a2c35e5674b0bbedec1785c7e",
+      "version": "1.0.4",
+      "archiveBytes": 3716,
+      "archiveSha256": "f7eac2255d34ed92c2dc950b8f8e0241f40d77845757f40596e9adccb8f31531",
+      "licenseEvidence": "MIT"
+    },
+    {
+      "name": "FontAwesome",
+      "repository": "h5p/font-awesome",
+      "commit": "49f57629864f80d0bc339ccf3b99f172106d20b4",
+      "version": "4.5.6",
+      "archiveBytes": 519803,
+      "archiveSha256": "a9c2861ee132aa4d2e446b04bd7146ef2419050a8c6046d4dfe6ff9945562198",
+      "licenseEvidence": "MIT code; SIL OFL 1.1 fonts"
+    },
+    {
+      "name": "jQuery.ui",
+      "repository": "h5p/jquery-ui",
+      "commit": "3c4d7f373e6a18ca71fdc4be48fa6b062ff2134d",
+      "version": "1.10.22",
+      "archiveBytes": 147483,
+      "archiveSha256": "029791fc8c4254c5d45743ae19ce3a745077d58e4125ca17cdf9e4f1151e84f5",
+      "licenseEvidence": "MIT"
+    }
+  ]
+}

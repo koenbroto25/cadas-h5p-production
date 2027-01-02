@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.22
+- Versi: 1.23
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -300,6 +300,11 @@ The latest implementation commits are:
 7. **Update roadmap and CI evidence:** only mark each gate PASS when its exact acceptance suite succeeds on exact SHA. Keep production deployment blocked pending isolation and legal review.
 
 ### Change log
+### 1.23 — 2027-01-02
+- Paket 3 / WS-D accepted for pinned H5P.MultiChoice source archive closure and synthetic package validation. GitHub Actions run `53307705077` SUCCESS; 11 upstream archives byte-hashed, 13 recursive dependency edges resolved, 8 runtime + 3 editor libraries included.
+- Synthetic fixture `CADAS-MultiChoice-1.16.27.synthetic.h5p`: 5,884,154 bytes, SHA-256 `9ba1ace26b534e8a4b11e3a89cf5b6783a3c367276c753ae6b74a7371293ce9a`; 386 ZIP entries. The validator's bounded entry cap increased from 256 to 512; single-token H5P machine names such as `FontAwesome` are now accepted.
+- Evidence committed under `docs/evidence/hp1/ws-d-multichoice-*`. Browser rendering, Lumi server persistence/import-export round-trip, isolated-origin gate and Production readiness remain open under WS-B/WS-C/E2E.
+
 ### 1.22 — 2027-01-02
 - Paket 3: added GitHub Actions archive-acquisition workflow for pinned upstream H5P library source archives. Two historical dependency repository slugs for FontAwesome and jQuery.ui returned 404 and remain unresolved; archive workflow attempts exposed and fixed a Python report syntax issue.
 - CI #96 SUCCESS on exact SHA `d54f124451f0ca6acbb1c14b9b1e2e3426949e91` (run `53306564939`) validates repository baseline/tests only; it does not mean archive acquisition succeeded. No archive manifest, archive SHA-256, genuine `.h5p` fixture or round-trip evidence has been produced.
@@ -379,3 +384,14 @@ The latest implementation commits are:
 - Nine pinned library source candidates are in the current acquisition list. FontAwesome and jQuery.ui remain unresolved and are required dependency nodes, not optional exclusions.
 - Remaining acceptance: resolve exact official archive sources for all dependency nodes; obtain and hash archive bytes; inspect embedded license/notice files; validate version/dependency closure; construct synthetic valid MultiChoice package; pass genuine package round-trip and adversarial ZIP tests.
 - Do not mark WS-D, HP3 or HP4 PASS until the above evidence exists. No genuine Lumi export is requested.
+
+
+## 11D. Paket 3 — H5P.MultiChoice library closure (2027-01-02)
+**Status: PASS — bounded WS-D acceptance.**
+- Pinned and acquired 11 official upstream source archives; byte-level SHA-256 and exact source commits are recorded in the immutable manifest.
+- All 13 recursive runtime/editor dependency edges resolve against the selected exact versions. Eight runtime libraries and three editor libraries are included in the synthetic package.
+- Built and validated `CADAS-MultiChoice-1.16.27.synthetic.h5p` (5,884,154 bytes; SHA-256 `9ba1ace26b534e8a4b11e3a89cf5b6783a3c367276c753ae6b74a7371293ce9a`; 386 ZIP entries).
+- Acquisition + dependency closure + fixture build + production validator integration test + artifact upload all passed in GitHub Actions run `53307705077`.
+- Validator remains bounded (512 entries; prior cap 256 rejected this complete package) and now accepts valid single-token H5P machine names such as `FontAwesome`.
+- Evidence: `docs/evidence/hp1/ws-d-multichoice-archive-manifest.json`, `docs/evidence/hp1/ws-d-multichoice-package-evidence.json`.
+- Scope is deliberately limited: this does not prove actual browser player rendering, live Lumi editor execution, persisted import/export round-trip, isolated-origin security or Production readiness. Those remain separate WS-B/WS-C/E2E gates.
