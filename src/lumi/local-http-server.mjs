@@ -1,4 +1,6 @@
 import express from 'express';
+import fileUpload from 'express-fileupload';
+import { tmpdir } from 'node:os';
 import { h5pAjaxExpressRouter } from '@lumieducation/h5p-express';
 
 const CONTENT_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{2,79}$/;
@@ -46,7 +48,9 @@ export function createLocalH5pHttpApp({
   user,
   api,
   authorizeContentId,
-  ajaxRouter = h5pAjaxExpressRouter
+  ajaxRouter = h5pAjaxExpressRouter,
+  uploadTempDir = tmpdir(),
+  maxUploadBytes = 64 * 1024 * 1024
 }) {
   if (!editor || !corePath || !editorPath) throw new TypeError('Lumi editor and pinned Core/Editor asset paths are required.');
   if (!isRecord(user) || typeof user.id !== 'string' || !user.id || typeof user.name !== 'string') {
@@ -57,6 +61,8 @@ export function createLocalH5pHttpApp({
   }
   if (typeof authorizeContentId !== 'function') throw new TypeError('authorizeContentId must be a function.');
   if (typeof ajaxRouter !== 'function') throw new TypeError('The official Lumi AJAX router is required.');
+  if (typeof uploadTempDir !== 'string' || !uploadTempDir.trim()) throw new TypeError('A dedicated upload temp directory is required.');
+  if (!Number.isSafeInteger(maxUploadBytes) || maxUploadBytes < 1) throw new TypeError('maxUploadBytes must be a positive safe integer.');
 
   const app = express();
   const serverUser = Object.freeze({ ...user });
@@ -68,6 +74,18 @@ export function createLocalH5pHttpApp({
 
   app.disable('x-powered-by');
   app.use(express.json({ limit: '256kb', strict: true }));
+  // Lumi's official AJAX controller reads multipart uploads from req.files.
+  // Keep uploads on disk, bounded, and automatically cleaned after the response.
+  app.use('/h5p', fileUpload({
+    useTempFiles: true,
+    tempFileDir: uploadTempDir,
+    tempFilePermissions: 0o600,
+    tempFileCleanup: true,
+    abortOnLimit: true,
+    responseOnLimit: 'Upload exceeds the configured size limit.',
+    limits: { fileSize: maxUploadBytes, files: 2, fields: 32, fieldSize: 256 * 1024, parts: 34 },
+    parseNested: false
+  }));
   // Identity and translator are injected by the server for every request.
   // Any user-shaped browser fields or headers are ignored.
   app.use((req, _res, next) => {
