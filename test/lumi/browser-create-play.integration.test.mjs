@@ -118,14 +118,23 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   await page.screenshot({ path: path.join(artifactDir, 'content-type-details.png'), fullPage: true });
   const detailButtons = await selectorFrame.locator('button').allTextContents();
   console.log('H5P_CONTENT_TYPE_DETAIL_BUTTONS=' + JSON.stringify(detailButtons));
-  await selectorFrame.getByRole('button', { name: /Use|Select|Create|Continue/i }).first().click();
-  await page.waitForFunction(() => window.__h5pEvents?.some((event) => event.type === 'editorloaded'), { timeout: 90000 });
+  // The Hub heading itself has the accessible name "Select content type" and
+  // also matches broad role/name locators. Target the actual Use action inside
+  // the MultiChoice detail panel, not the heading toggle.
+  const useButton = selectorFrame.locator('.h5p-hub-content-type-detail button.h5p-hub-button-primary').filter({ hasText: /^Use$/ });
+  await useButton.waitFor({ state: 'visible', timeout: 15000 });
+  await useButton.click();
+  await page.waitForFunction(
+    () => window.__h5pEvents?.some((event) => event.type === 'editorloaded'),
+    null,
+    { timeout: 90000 }
+  );
   await page.screenshot({ path: path.join(artifactDir, 'editor-loaded.png'), fullPage: true });
   const editorFrame = await findFrameContaining(page, 'Which number is even?');
   assert.ok(editorFrame, 'real H5P editor form must render the MultiChoice question in a browser frame');
 
   await page.getByRole('button', { name: 'Save' }).click();
-  await page.waitForFunction(() => window.__h5pEvents?.some((event) => event.type === 'saved'), { timeout: 30000 });
+  await page.waitForFunction(() => window.__h5pEvents?.some((event) => event.type === 'saved'), null, { timeout: 30000 });
   const createdId = await page.evaluate(() => window.__h5pSavedId);
   assert.ok(typeof createdId === 'string' && createdId.length > 0);
   assert.notEqual(createdId, seedId, 'browser Create must allocate a new content ID');
@@ -141,7 +150,7 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
 
   // Preview/Play using the actual Lumi player web component.
   await page.goto(server.baseUrl + '/__test/player?contentId=' + encodeURIComponent(createdId));
-  await page.waitForFunction(() => window.__h5pEvents?.some((event) => event.type === 'initialized'), { timeout: 90000 });
+  await page.waitForFunction(() => window.__h5pEvents?.some((event) => event.type === 'initialized'), null, { timeout: 90000 });
   await page.screenshot({ path: path.join(artifactDir, 'player-initialized.png'), fullPage: true });
   const playerFrame = await findFrameContaining(page, 'Which number is even?');
   assert.ok(playerFrame, 'H5P MultiChoice activity must render in the browser player');
