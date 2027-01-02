@@ -35,6 +35,8 @@ jobs:
             ("H5PEditor.RangeList", "h5p/h5p-editor-range-list", "3f8910b290cc5efa6dacbfb081a478524aa3f18d", "1.0.13"),
             ("H5PEditor.ShowWhen", "h5p/h5p-editor-show-when", "93678737300e084cb9390a691d3e1ad4e793fbaa", "1.0.9"),
             ("H5PEditor.TableList", "h5p/h5p-editor-table-list", "0309d50fe50b008a2c35e5674b0bbedec1785c7e", "1.0.4"),
+            ("FontAwesome", "h5p/font-awesome", "49f57629864f80d0bc339ccf3b99f172106d20b4", "4.5.6"),
+            ("jQuery.ui", "h5p/jquery-ui", "3c4d7f373e6a18ca71fdc4be48fa6b062ff2134d", "1.10.22"),
           ]
 
           report = []
@@ -69,6 +71,11 @@ jobs:
                   for pattern in ("LICENSE", "LICENSE.md", "LICENSE.txt", "COPYING", "NOTICE"):
                       license_files.extend(root.rglob(pattern))
                   license_files = sorted({p.relative_to(root).as_posix() for p in license_files})
+                  readmes = list(root.rglob("README.md"))
+                  readme_license = []
+                  if readmes:
+                      readme_text = readmes[0].read_text(encoding="utf-8", errors="replace")
+                      readme_license = [line.strip() for line in readme_text.splitlines() if "license" in line.lower() or "licensed" in line.lower()]
                   observed = None
                   if metadata:
                       observed = ".".join(str(metadata.get(k, "")) for k in ("majorVersion","minorVersion","patchVersion"))
@@ -84,7 +91,7 @@ jobs:
                       "observed_version": observed,
                       "machine_name": metadata.get("machineName") if metadata else None,
                       "license_metadata": metadata.get("license") if metadata else None,
-                      "license_files": license_files,
+                      "license_files": license_files, "readme_license_lines": readme_license,
                   })
 
           pathlib.Path("ws-d-acquired/manifest.json").write_text(json.dumps(report, indent=2) + "\n")
