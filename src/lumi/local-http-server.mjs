@@ -24,7 +24,8 @@ function sendError(res, error) {
 
 function assertSaveRequest(body) {
   if (!isRecord(body) || !isRecord(body.params) || !isRecord(body.params.params)
-    || !isRecord(body.params.metadata) || !isRecord(body.library)) {
+    || !isRecord(body.params.metadata)
+    || !(isRecord(body.library) || (typeof body.library === 'string' && body.library.trim()))) {
     const error = new TypeError('Malformed H5P save request.');
     error.statusCode = 400;
     throw error;
@@ -102,12 +103,20 @@ export function createLocalH5pHttpApp({
 
   app.post('/api/editor/:contentId', async (req, res) => {
     try {
-      const contentId = validateContentId(req.params.contentId);
-      await authorizeContentId(contentId, serverUser, 'edit');
+      const requestedId = req.params.contentId;
+      const isCreate = requestedId === 'new' || requestedId === 'undefined';
+      const contentId = isCreate ? undefined : validateContentId(requestedId);
+      if (contentId !== undefined) await authorizeContentId(contentId, serverUser, 'edit');
       assertSaveRequest(req.body);
       const result = await api.saveContent(contentId, req.body, serverUser);
-      if (!isRecord(result) || result.contentId !== contentId) throw new Error('Lumi save result did not preserve the requested content ID.');
-      res.json(result);
+      if (!isRecord(result) || typeof result.contentId !== 'string') {
+        throw new Error('Lumi returned an invalid save result.');
+      }
+      if (contentId !== undefined && result.contentId !== contentId) {
+        throw new Error('Lumi save result did not preserve the requested content ID.');
+      }
+      validateContentId(result.contentId);
+      res.status(isCreate ? 201 : 200).json(result);
     } catch (error) { sendError(res, error); }
   });
 
