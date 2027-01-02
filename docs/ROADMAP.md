@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.13
+- Versi: 1.14
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -29,6 +29,7 @@
 
 ## 3. Baseline dan CI
 - Direct dependencies: `@lumieducation/h5p-server@11.0.46`, `@lumieducation/h5p-webcomponents@11.0.46`; override `underscore@1.13.8`.
+- CI #67: SUCCESS, run `53281413495`; ketiga job selesai SUCCESS. Evidence child commit terbaru: `c4f29a1218af09c6026db3aad33df7c924bedeb6`.
 - CI #60: SUCCESS pada SHA `8b05dd068cf1ead637f32797e1a18c8b115a571b`.
 - CI #61: SUCCESS, run `53277057307`, head SHA `ccf1d874bab160835c69fbd5277ee2ec4b819c8c`; seluruh tiga jobs sukses (consuming graph, repository baseline, evidence commit).
 - CI evidence job membuat child commit; current main HEAD setelah run #61: `d43056e915c2fb3fcc07796fa3285a7c2bb36f94`.
@@ -87,7 +88,7 @@ Research, API mapping, license review and test design can proceed in parallel. C
 **Exit:** HTTP integration tests, authorization/negative tests and browser callback integration pass.
 
 ### WS-D — Multiple Choice library closure (HP3/HP4)
-**Status:** root + ten dependency source commits pinned; archive closure and compatibility OPEN.
+**Status:** root + eight dependency source commits pinned in the detailed WS-D evidence; archive closure and compatibility OPEN. The broader source candidate set also includes FontAwesome and jQuery.ui, whose exact archive provenance remains open.
 - Root H5P.MultiChoice 1.16.27 source commit: `d9c8cd3077a1728b65802ea037a085d1ec369b66`.
 - Dependency source candidates: H5P.JoubelUI 1.3.46 (`d056c368743df6782f86e1800a1ebdcf061e897c`); H5P.Question 1.5.57 (`bd6116ecbb685fd8d33e18eb883d5e16a1140fe5`); H5P.Components 1.0.102 (`af93dd77629d7baa68049d680f5181167b3c763b`); H5P.Transition 1.0.4 (`ee4941848f935d380c4e6be3a718c6e758efd688`); H5P.FontIcons 1.0.6 (`316028634ddcda542ac9f5a8a9eda2b9ad1d22d9`); H5PEditor.RangeList 1.0.13 (`3f8910b290cc5efa6dacbfb081a478524aa3f18d`); H5PEditor.ShowWhen 1.0.9 (`93678737300e084cb9390a691d3e1ad4e793fbaa`).
 - All named dependency source candidates now pinned, including FontAwesome 4.5.6 and jQuery.ui 1.10.22; exact archives, compatibility and SHA-256 remain OPEN.
@@ -129,6 +130,12 @@ Detailed evidence:
 7. Implement WS-F; then HP8. No deploy/provisioning without explicit approval.
 
 ## 8. Change log
+### 1.14 — 2027-01-02
+- Reconciled the main-branch evidence after CI #67: run `53281413495` completed SUCCESS across all three jobs; generated evidence child commit `c4f29a1218af09c6026db3aad33df7c924bedeb6`.
+- CI #67 validates the consuming Lumi npm graph, repository baseline/PoC tests, and generated lock/SBOM evidence only. It does **not** satisfy WS-D archive closure, WS-B complete Core/Editor asset bundle, WS-C local HTTP integration, browser E2E, or fresh-process restart persistence.
+- Corrected WS-D source-count wording; exact H5P library archives and SHA-256 remain unverified. No archive hash may be inferred from a source commit.
+- Acceptance status for the requested sequence remains OPEN: steps 1–5 have not been demonstrated end-to-end. Production remains NO-GO.
+
 ### 1.13 — 2027-01-02
 - CI #65 SUCCESS on SHA `41a51bf58ba7410969b07d1d301de6433c8267c6`.
 - Pinned Lumi monorepo tag `v11.0.46` to peeled commit `26e254d5d1d6850a6137976f9b926822f518d5ae`; reviewed exact player/editor asset lists and official `h5p-express@11.0.46` route adapter source.
