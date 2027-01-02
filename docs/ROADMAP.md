@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.11
+- Versi: 1.12
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -83,10 +83,10 @@ Research, API mapping, license review and test design can proceed in parallel. C
 **Exit:** HTTP integration tests, authorization/negative tests and browser callback integration pass.
 
 ### WS-D — Multiple Choice library closure (HP3/HP4)
-**Status:** root + eight dependency source commits pinned; archive/dependency closure OPEN.
+**Status:** root + ten dependency source commits pinned; archive closure and compatibility OPEN.
 - Root H5P.MultiChoice 1.16.27 source commit: `d9c8cd3077a1728b65802ea037a085d1ec369b66`.
 - Dependency source candidates: H5P.JoubelUI 1.3.46 (`d056c368743df6782f86e1800a1ebdcf061e897c`); H5P.Question 1.5.57 (`bd6116ecbb685fd8d33e18eb883d5e16a1140fe5`); H5P.Components 1.0.102 (`af93dd77629d7baa68049d680f5181167b3c763b`); H5P.Transition 1.0.4 (`ee4941848f935d380c4e6be3a718c6e758efd688`); H5P.FontIcons 1.0.6 (`316028634ddcda542ac9f5a8a9eda2b9ad1d22d9`); H5PEditor.RangeList 1.0.13 (`3f8910b290cc5efa6dacbfb081a478524aa3f18d`); H5PEditor.ShowWhen 1.0.9 (`93678737300e084cb9390a691d3e1ad4e793fbaa`).
-- Missing source closure: FontAwesome 4.5 and jQuery.ui 1.10; H5PEditor.TableList source candidate now pinned.
+- All named dependency source candidates now pinned, including FontAwesome 4.5.6 and jQuery.ui 1.10.22; exact archives, compatibility and SHA-256 remain OPEN.
 - Candidate source commits are not archive hashes, compatibility certification, or complete provenance.
 - Resolve recursive deps, select compatible patch versions, pin archives, SHA-256, license/notices and build synthetic valid/adversarial fixtures.
 **Exit:** complete immutable archive manifest and passing round-trip/adversarial tests.
@@ -116,7 +116,7 @@ Detailed evidence:
 - `docs/workstreams/WS-D-MULTIPLE-CHOICE-LIBRARY.md`
 
 ## 7. Immediate next execution
-1. Resolve WS-D FontAwesome and jQuery.ui nodes and archive artifact/hash provenance.
+1. Resolve exact distributable archives, SHA-256 and compatibility for the complete WS-D graph.
 2. Pin WS-B Core/Editor assets.
 3. Implement WS-C local HTTP adapter and integration tests.
 4. Join WS-B/C/D for browser Create/Edit/Save/Reload/Preview/Play.
@@ -125,6 +125,11 @@ Detailed evidence:
 7. Implement WS-F; then HP8. No deploy/provisioning without explicit approval.
 
 ## 8. Change log
+### 1.12 — 2027-01-02
+- Recorded CI #64 SUCCESS and evidence child HEAD `4625b06b4c49a7cc18d39158b3d1c6c0e79bc1ec`.
+- Pinned H5P.FontAwesome 4.5.6 source commit `49f57629864f80d0bc339ccf3b99f172106d20b4` (MIT code + SIL OFL 1.1 font) and jQuery.ui 1.10.22 source commit `3c4d7f373e6a18ca71fdc4be48fa6b062ff2134d` (MIT).
+- All named WS-D source nodes now have immutable refs; exact distribution archives, hashes and compatibility tests remain open.
+
 ### 1.11 — 2027-01-02
 - Recorded CI #63 SUCCESS and its child evidence commit `979e763d927bc61ad527943df0e0559087e2beb1`.
 - Added H5PEditor.TableList 1.0.4 source provenance at immutable commit `0309d50fe50b008a2c35e5674b0bbedec1785c7e`; MIT metadata and LICENSE.md verified.
