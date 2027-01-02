@@ -50,7 +50,8 @@ export function createLocalH5pHttpApp({
   authorizeContentId,
   ajaxRouter = h5pAjaxExpressRouter,
   uploadTempDir = tmpdir(),
-  maxUploadBytes = 64 * 1024 * 1024
+  maxUploadBytes = 64 * 1024 * 1024,
+  onError
 }) {
   if (!editor || !corePath || !editorPath) throw new TypeError('Lumi editor and pinned Core/Editor asset paths are required.');
   if (!isRecord(user) || typeof user.id !== 'string' || !user.id || typeof user.name !== 'string') {
@@ -60,6 +61,7 @@ export function createLocalH5pHttpApp({
     throw new TypeError('Lumi HTTP API methods are required.');
   }
   if (typeof authorizeContentId !== 'function') throw new TypeError('authorizeContentId must be a function.');
+  if (onError !== undefined && typeof onError !== 'function') throw new TypeError('onError must be a function when supplied.');
   if (typeof ajaxRouter !== 'function') throw new TypeError('The official Lumi AJAX router is required.');
   if (typeof uploadTempDir !== 'string' || !uploadTempDir.trim()) throw new TypeError('A dedicated upload temp directory is required.');
   if (!Number.isSafeInteger(maxUploadBytes) || maxUploadBytes < 1) throw new TypeError('maxUploadBytes must be a positive safe integer.');
@@ -151,6 +153,9 @@ export function createLocalH5pHttpApp({
   // The official Lumi router expects req.user and req.t. Its file routes are
   // mounted only after those server-owned values have been installed.
   app.use('/h5p', ajaxRouter(editor, corePath, editorPath));
-  app.use((error, _req, res, _next) => sendError(res, error));
+  app.use((error, _req, res, _next) => {
+    onError?.(error);
+    sendError(res, error);
+  });
   return app;
 }

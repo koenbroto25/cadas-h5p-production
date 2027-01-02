@@ -8,7 +8,8 @@ const runtime = await createLocalLumiRuntime({
   dataDir: process.env.H5P_DATA_DIR,
   corePath: process.env.H5P_CORE_PATH,
   editorPath: process.env.H5P_EDITOR_PATH,
-  user: { id: 'cadas-synthetic-owner', name: 'CADAS Synthetic Owner', email: 'synthetic@example.invalid' }
+  user: { id: 'cadas-synthetic-owner', name: 'CADAS Synthetic Owner', email: 'synthetic@example.invalid' },
+  onError: (error) => console.error('TEST_HTTP_ERROR=' + (error?.stack ?? error?.message ?? String(error)))
 });
 
 // Diagnostic is confined to the test-only child process. It exposes safe

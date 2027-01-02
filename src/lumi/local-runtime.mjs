@@ -26,7 +26,8 @@ export async function createLocalLumiRuntime({
   corePath,
   editorPath,
   user,
-  language = 'en'
+  language = 'en',
+  onError
 }) {
   assertUser(user);
   if (typeof dataDir !== 'string' || !dataDir.trim()) {
@@ -122,7 +123,8 @@ export async function createLocalLumiRuntime({
     editorPath: path.resolve(editorPath),
     user: serverUser,
     api,
-    authorizeContentId
+    authorizeContentId,
+    onError
   });
 
   return Object.freeze({ app, api, config, editor, player, paths, user: serverUser });
