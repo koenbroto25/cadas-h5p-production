@@ -163,7 +163,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: h5p-webcomponents-bundle-${{ github.sha }}
-          path: /tmp/h5p-webcomponents.bundle.js
+          path: /tmp/cadas-h5p-webcomponents/h5p-webcomponents.bundle.js
           if-no-files-found: error
           retention-days: 7
       - name: Upload rebuilt runtime fixture for browser E2E

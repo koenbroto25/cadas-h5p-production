@@ -68,3 +68,8 @@ Real browser execution with CADAS adapter and synthetic activity, plus immutable
 ## Browser bundle resolution — UMD entry versus browser bundle (2027-01-02)
 
 The first Playwright run confirmed the server HTML and static route load, but the npm package's `main` UMD entry is a small module wrapper rather than a self-contained browser bundle; it did not expose `defineElements` on `window`. The CI harness now bundles the pinned ES2015 entry using webpack from the hash-pinned H5P.Components build-tool dependency tree, emits an IIFE with the explicit global `H5PWebComponents`, records the output size/hash in the build log, and serves that exact bundle to Chromium. This is a harness packaging correction, not a change to Lumi source. Browser acceptance remains OPEN until Playwright completes the entire authoring/player flow.
+
+
+## Browser bundle output directory correction (2027-01-02)
+
+The first webpack bundle attempt failed because `output.clean: true` was configured with output path `/tmp`, which caused webpack to scan/clean the shared runner temp root and encounter protected systemd-private directories. The output is now isolated to `/tmp/cadas-h5p-webcomponents/`; cleanup is constrained to that dedicated generated-artifact directory. No runner/system directories are touched.

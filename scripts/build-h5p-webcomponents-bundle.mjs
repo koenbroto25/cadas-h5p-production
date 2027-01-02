@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { stat } from 'node:fs/promises';
+import { mkdir, stat } from 'node:fs/promises';
 
 const require = createRequire(import.meta.url);
 const webpackRoot = process.env.WEBPACK_ROOT;
@@ -11,7 +11,8 @@ const webpack = require(webpackPath);
 const packageMain = require.resolve('@lumieducation/h5p-webcomponents');
 const packageRoot = path.resolve(path.dirname(packageMain), '../..');
 const entry = path.join(packageRoot, 'build/es2015/index.js');
-const outputFile = process.env.H5P_WEBCOMPONENTS_BUNDLE_OUT || '/tmp/h5p-webcomponents.bundle.js';
+const outputFile = process.env.H5P_WEBCOMPONENTS_BUNDLE_OUT || '/tmp/cadas-h5p-webcomponents/h5p-webcomponents.bundle.js';
+await mkdir(path.dirname(outputFile), { recursive: true });
 
 const config = {
   mode: 'production',
