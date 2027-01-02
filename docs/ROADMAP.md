@@ -222,7 +222,36 @@ CI history for this implementation slice:
 - CI #73 on `56c5b6ef61cabf1d59a2f05ac5f452036d74ae51`: SUCCESS after adding `npm ci` to the repository test job.
 - CI #74 on `87611d2c95e7a44b31ab12501ada253badb2f7e2`: SUCCESS; syntax and repository tests pass, and dependency graph/SBOM job passes.
 
-## 11. Current execution update — 2027-01-02 (v1.17)
+## 11. Current execution update — 2027-01-02 (v1.19)
+
+### Paket 1 — Runtime factory Lumi
+
+| Kriteria | Implementasi / bukti | Status |
+|---|---|---|
+| Factory `src/lumi/local-runtime.mjs` | Mengimpor `H5PConfig`, `fs` dan `H5PPlayer` dari Lumi 11.0.46; merangkai editor, player, API bridge dan HTTP app | IMPLEMENTED |
+| Direktori lokal tunggal | Membuat `libraries`, `temporary`, `content`, dan `user-data` di bawah `dataDir` | IMPLEMENTED |
+| Permission system sintetis eksplisit | Memeriksa ID synthetic user pada operasi content/user data/temp/general | IMPLEMENTED, LOCAL POC ONLY |
+| HTTP/API composition | Factory mengembalikan app, api, config, editor, player, paths dan user; app memasang router resmi Lumi | IMPLEMENTED |
+| Save callback boundary | Mengizinkan library string/objek; endpoint mengenali sentinel `new`/`undefined`; CI #81 SUCCESS | CONTRACT FIX IMPLEMENTED |
+| Syntax gate | `npm run check` sekarang mencakup `src/lumi/local-runtime.mjs` | COMMITTED; CI #83 IN PROGRESS |
+| Runtime construction test | Belum ada tes yang menginisialisasi factory dengan asset path lokal yang valid dan membaca model dari objek nyata | OPEN |
+
+**Paket 1 assessment:** implementasi kode dan wiring sesuai empat butir rancangan telah dibuat. Belum boleh dinyatakan lulus acceptance penuh karena factory belum dibuktikan berhasil diinisialisasi melalui integration test dengan filesystem dan asset yang valid. Paket 1 berstatus **IMPLEMENTED / VERIFICATION OPEN** sampai tes tersebut tersedia dan lulus.
+
+### CI dan commit paket 1
+- CI #79 SUCCESS pada `83e6c76766040d0e7a5c18818388be10c9042c58` (factory dibuat; saat itu belum masuk syntax check).
+- CI #80 SUCCESS pada roadmap `4a50f5617ece53ca80e2c74569512893a1ea8461`.
+- CI #81 SUCCESS pada `c3fc0bece79973dac493e6941b69b37c953e7d1c` (save boundary menerima library string/object dan create sentinel).
+- CI #82 SUCCESS pada dokumentasi WS-D `e28a975422130aa87a9083e0e600e5eb8920071b`.
+- CI #83 untuk `34cedda7883f396780df8a69b9ec86fab05c4dc1` sedang berjalan; perubahan commit ini menambahkan syntax check untuk factory.
+
+### Langkah berikutnya
+1. Tunggu CI #83 terminal.
+2. Tambahkan test yang benar-benar menginisialisasi runtime factory dengan asset directories fixture lokal, memverifikasi storage root dan API/model; bila Lumi membutuhkan asset yang tidak tersedia, dokumentasikan prasyarat/fixture yang diperlukan dan jangan mock instance Lumi pada acceptance test.
+3. Jalankan CI exact-SHA. Setelah itu Paket 1 dapat ditutup hanya bila konstruktor nyata dan direktori filesystem terbukti berfungsi.
+4. Lanjut ke Paket 2: HTTP integration terhadap objek Lumi nyata. Paket 3 (library archive closure) dan Paket 4 (Core/Editor assets) adalah tahapan terpisah.
+
+## 11A. Historical snapshot — v1.17
 
 | Item | Latest repository evidence | Status |
 |---|---|---|
@@ -251,6 +280,13 @@ The latest implementation commits are:
 7. **Update roadmap and CI evidence:** only mark each gate PASS when its exact acceptance suite succeeds on exact SHA. Keep production deployment blocked pending isolation and legal review.
 
 ### Change log
+### 1.19 — 2027-01-02
+- Mengklarifikasi bahwa Paket 1 pada rencana enam paket berarti runtime factory Lumi (bukan WS-D archive closure).
+- Mencatat empat komponen Paket 1 sebagai implemented: factory dengan H5PConfig/fs/H5PPlayer, direktori filesystem tunggal, explicit synthetic-user permissions, dan composition dengan API + local HTTP app.
+- Memasukkan `src/lumi/local-runtime.mjs` ke `npm run check`; commit `34cedda7883f396780df8a69b9ec86fab05c4dc1`; CI #83 masih in progress saat roadmap ditulis.
+- Menandai Paket 1 IMPLEMENTED / VERIFICATION OPEN karena real runtime initialization test belum tersedia. Tidak mengklaim acceptance lulus hanya dari syntax check.
+- Memastikan Paket 1 tidak tercampur dengan WS-D; library archives, Core/Editor assets, HTTP real-object tests, browser E2E dan restart persistence tetap tahap terpisah.
+
 ### 1.18 — 2027-01-02
 - Recorded local-only Lumi runtime factory commit `83e6c76766040d0e7a5c18818388be10c9042c58` and CI #79 SUCCESS (run `53285436970`); clarified that the runtime factory itself was not yet covered by the package syntax-check script and no real-object integration test had run.
 - Inspected the pinned Lumi Express save controller: it accepts the `new`/`undefined` content-ID sentinels and forwards `body.library` directly to `saveOrUpdateContentReturnMetaData`.
