@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.16
+- Versi: 1.17
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -76,10 +76,13 @@ Research, API mapping, license review and test design can proceed in parallel. C
 **Exit:** browser editor/player runs against CADAS adapter with pinned assets and provenance.
 
 ### WS-C — CADAS server adapter (HP2)
-**Status:** official adapter selected; local HTTP integration not implemented.
+**Status:** HTTP boundary and first real-object API bridge exist; filesystem runtime composition and integration tests remain OPEN.
 - Preferred adapter: official `@lumieducation/h5p-express@11.0.46`, source in Lumi monorepo tag `v11.0.46` (peeled commit `26e254d5d1d6850a6137976f9b926822f518d5ae`). Its package manifest depends on `@lumieducation/h5p-server ^11.0.46` and Express `5.2.1`.
 - Official Express adapter covers AJAX, content/library/temp files, params, download, user data, finished data, and static Core/Editor assets. It does not provide CADAS content CRUD pages or the Web Component editor/player model endpoints.
-- Implement local-only integration using exact Lumi 11.0.46 H5PEditor, H5PPlayer and H5PAjaxEndpoint APIs; use official Express router rather than duplicating its AJAX controller.
+- `src/lumi/local-http-server.mjs` provides the local HTTP boundary and mounts the official Express router; current tests still use injected API functions and a fake router.
+- `src/lumi/server-api.mjs` now bridges `H5PEditor.render/getContent/saveOrUpdateContentReturnMetaData` and `H5PPlayer.render` to the boundary. The bridge has been added to syntax checks, but it has not yet been exercised against constructed Lumi objects and real filesystem storage.
+- Next implement a local runtime factory using `H5PConfig`, `H5P.fs(...)`, and `H5PPlayer` from the exact 11.0.46 exports; set custom renderers to return Web Component models.
+- Verify the save request shape against the actual `h5p-editor` web component callback before treating the payload mapping as accepted. Do not assume the existing HTTP boundary's save schema is final.
 - Inject trusted synthetic user server-side; browser identity is never authoritative.
 - Implement bounded editor/player model, save, AJAX, content/temp file routes required by the selected activity/editor.
 - Validate IDs, payloads, filenames, ranges, file sizes and errors; preserve range responses.
@@ -111,7 +114,7 @@ Exact-SHA CI, browser E2E, valid/adversarial corpus, SBOM/license/advisory revie
 |---|---|---|---|
 | WS-A | 107-component npm SBOM and install-hook inventory reviewed; two GPL direct deps identified | TECHNICAL REVIEW CONFIRMED | Owner/counsel decision; notices |
 | WS-B | Exact Lumi 11.0.46 webcomponent and server APIs inspected | API DISCOVERY PASS | Pin Core/Editor assets; browser test |
-| WS-C | H5PEditor/H5PPlayer/H5PAjaxEndpoint methods and route contracts inspected | CONTRACT DISCOVERY PASS | Implement local HTTP adapter |
+| WS-C | `src/lumi/local-http-server.mjs` HTTP boundary + `src/lumi/server-api.mjs` first bridge to real Lumi methods; no real-object runtime test yet | IMPLEMENTATION PARTIAL / UNVERIFIED | Compose H5P.fs filesystem runtime and real-object HTTP integration tests |
 | WS-D | Root and seven dependency source commits/version metadata pinned; recursive edges partially inspected | SOURCE DISCOVERY PARTIAL | Resolve three missing nodes, archives, hashes and licenses |
 
 Detailed evidence:
@@ -123,7 +126,7 @@ Detailed evidence:
 ## 7. Immediate next execution
 1. Resolve exact distributable archives, SHA-256 and compatibility for the complete WS-D graph.
 2. Pin WS-B Core/Editor assets.
-3. Integrate the official `h5p-express@11.0.46` router in a local-only harness, add server-owned identity/permission adapter and Web Component model/save endpoints; test integration.
+3. Complete the local runtime factory with `H5PConfig`, `H5P.fs`, `H5PPlayer`, explicit synthetic permission system, local directories and official `h5p-express@11.0.46`; then run real-object HTTP integration tests.
 4. Join WS-B/C/D for browser Create/Edit/Save/Reload/Preview/Play.
 5. Prove restart persistence (WS-E).
 6. Complete WS-A owner/counsel decision and notices before any redistribution/release.
@@ -217,7 +220,43 @@ CI history for this implementation slice:
 - CI #73 on `56c5b6ef61cabf1d59a2f05ac5f452036d74ae51`: SUCCESS after adding `npm ci` to the repository test job.
 - CI #74 on `87611d2c95e7a44b31ab12501ada253badb2f7e2`: SUCCESS; syntax and repository tests pass, and dependency graph/SBOM job passes.
 
-## 11. Change log
+## 11. Current execution update — 2027-01-02 (v1.17)
+
+| Item | Latest repository evidence | Status |
+|---|---|---|
+| Lumi real-object API bridge | `src/lumi/server-api.mjs` calls Lumi editor render/getContent/save and player render methods; renderer is switched to return model objects | IMPLEMENTED, NOT YET INTEGRATION-TESTED |
+| Syntax check | `package.json` check script includes `src/lumi/server-api.mjs` | IMPLEMENTED; exact-SHA CI result not yet visible |
+| HTTP boundary | Existing `src/lumi/local-http-server.mjs` still accepts injected API functions | CONTRACT TESTS ONLY; real Lumi runtime not wired |
+| Filesystem runtime | No factory yet constructing H5PConfig, H5P.fs and H5PPlayer on one local data root | OPEN |
+| Editor save contract | Bridge expects `body.params.params`, `body.params.metadata`, and `body.library`; must be confirmed against actual Web Component callback payload | OPEN |
+| Core/Editor assets | No complete pinned asset bundle with hashes | OPEN |
+| MultiChoice libraries | Source candidates identified; distributable archives and complete recursive hash manifest remain open | OPEN |
+| Browser E2E | No real Playwright vertical slice | OPEN |
+| Restart persistence | No fresh-process H5P server restart proof | OPEN |
+
+The latest implementation commits are:
+- `2f54e07bb76dfddbca1d4b365131214d92fd55ca` — add `src/lumi/server-api.mjs`.
+- `346be06f0b90c23b0660adf5fc90aa44d69d5857` — include bridge in syntax checks.
+- CI workflow result for `346be06f0b90c23b0660adf5fc90aa44d69d5857` was not returned by the repository workflow lookup at the time of this update. Do not claim CI PASS.
+
+### Revised next execution sequence
+1. **WS-C runtime composition:** inspect exact exported constructors and permission interfaces; create a local-only factory that initializes config and filesystem-backed editor/player against one dedicated test root. Keep network fetching/content hub disabled for deterministic local trials.
+2. **WS-C real integration tests:** test create editor model, save new content, read existing editor model, player model, official AJAX endpoints, content/library/temp file routes, permission denials, malformed requests, range and size limits. Replace fake-router tests as the sole evidence; retain focused boundary tests.
+3. **Confirm editor contract:** inspect the pinned webcomponent source and capture its actual save callback payload. Adapt the bridge and HTTP endpoint to the real callback, including new-content sentinel/undefined ID semantics and response shape.
+4. **WS-D + WS-B artifact closure:** acquire genuine official H5P library archives and Core/Editor assets from pinned sources; record byte length, SHA-256, version, dependency edges and license. Never substitute Git commit hashes for archive hashes. Generate a valid synthetic MultiChoice package only after all required library nodes are present.
+5. **Local browser harness:** wire actual Web Components and static assets; use Playwright Chromium to test Create → Edit → Save → Reload → Preview → Play and assert answer feedback/score. No mock models in acceptance E2E.
+6. **Fresh-process restart:** stop process, relaunch against same local data root, reopen and compare content metadata/parameters/library versions and checksums.
+7. **Update roadmap and CI evidence:** only mark each gate PASS when its exact acceptance suite succeeds on exact SHA. Keep production deployment blocked pending isolation and legal review.
+
+### Change log
+### 1.17 — 2027-01-02
+- Recorded first `createLumiServerApi` bridge to real Lumi 11.0.46 H5PEditor/H5PPlayer methods.
+- Added bridge syntax check. CI for the resulting SHA is not yet confirmed.
+- Replaced the next step with a concrete local runtime composition plan: H5PConfig + H5P.fs filesystem storage + H5PPlayer + official h5p-express router, followed by real-object HTTP integration.
+- Explicitly marked the editor save payload contract for confirmation against the actual Web Component source.
+- Kept all Core/Editor assets, MultiChoice archives, browser E2E and fresh-process restart acceptance OPEN.
+
+## 12. Change log archive
 ### 1.16 — 2027-01-02
 - Recorded first WS-C HTTP adapter boundary and its test suite. Explicitly distinguished boundary contract tests from real Lumi HTTP integration.
 - Added pinned `h5p-express@11.0.46`, `express@5.2.1`, and `supertest@7.3.2`; GPL-3.0-or-later review remains required for distribution.
