@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.2
+- Versi: 1.3
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: membangun aplikasi H5P Production dengan Lumi sebagai engine terintegrasi; bukan menyalin demo upstream.
@@ -60,14 +60,14 @@ Fondasi tersebut adalah PoC, bukan aplikasi authoring/runtime/storage produksi.
 - Bukti ini hanya membuktikan feasibility upstream demo lokal. Tidak membuktikan CADAS integration, process-restart persistence, security isolation atau production readiness.
 - 91 findings berasal dari graph demo upstream; jangan mengatribusikannya ke CADAS consuming graph tanpa audit. Jangan jalankan `npm audit fix --force`.
 
-**Disposition:** upstream Lumi demo lokal PASS; CADAS engine integration NOT STARTED; Production release NO-GO.
+**Disposition:** upstream Lumi demo lokal PASS; Lumi 11.0.46 consuming dependency graph is pinned and technically verified (bounded smoke checks); CADAS editor/player integration NOT STARTED; Production release NO-GO.
 
 ## 4. Development gates
 
 | Gate | Scope | Status | Exit criteria |
 |---|---|---|---|
 | HP0 | Validator/storage contracts | PARTIAL PoC PASS | Synthetic CI green; limitations explicit |
-| HP1 | Lumi version + consuming dependency integration | IN PROGRESS — package set provisionally selected; lockfile/audit blocked | Exact package matrix, provenance/license/runtime review, mandatory override, lockfile, actual graph SBOM/audit, clean CI install |
+| HP1 | Lumi version + consuming dependency integration | IN PROGRESS — exact lockfile, clean install, zero-vulnerability audit, SBOM and import smoke checks PASS; license review pending | Exact package matrix, provenance/license/runtime review, mandatory override, lockfile, actual graph SBOM/audit, clean CI install |
 | HP2 | Lumi adapter + editor/player UI | NOT STARTED | CADAS app embeds editor/player; one activity Create/Edit/Save/Reload/Preview/Play via CADAS route |
 | HP3 | Content-type/library management | NOT STARTED | Minimal pinned library set, dependency closure, metadata, import/export and compatibility tests |
 | HP4 | Package validation/interoperability | PARTIAL PoC | Genuine valid H5P corpus round-trip plus adversarial ZIP tests and actionable errors |
