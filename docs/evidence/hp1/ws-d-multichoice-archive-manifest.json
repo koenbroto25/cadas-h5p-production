@@ -3,13 +3,13 @@
   "generatedAt": "2027-01-02",
   "workflow": {
     "name": "WS-D official library source acquisition",
-    "runId": 53307705077,
-    "commit": "30723525238c553d63b685c7a67dbbaf84eb9dbe",
+    "runId": 53308135110,
+    "commit": "268b8e3125c846c28ca44238465296bdbddfd736",
     "conclusion": "success",
-    "artifactId": 18469304000,
-    "artifactName": "ws-d-official-source-archives-30723525238c553d63b685c7a67dbbaf84eb9dbe",
+    "artifactId": 18469479502,
+    "artifactName": "ws-d-official-source-archives-268b8e3125c846c28ca44238465296bdbddfd736",
     "artifactZipBytes": 11589030,
-    "artifactZipSha256": "ae95a0f94492560d233567616fd78581ebde48f1a20bd39186f1af43e41f4c73"
+    "artifactZipSha256": "f8bb7a80d4872e759b481051c5f619057b03e23864f8b715ce516ff627b74d87"
   },
   "archives": [
     {

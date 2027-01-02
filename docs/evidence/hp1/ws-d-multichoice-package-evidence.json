@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "workflowRunId": 53307705077,
+  "workflowRunId": 53308135110,
   "fixture": "CADAS-MultiChoice-1.16.27.synthetic.h5p",
   "bytes": 5884154,
-  "sha256": "9ba1ace26b534e8a4b11e3a89cf5b6783a3c367276c753ae6b74a7371293ce9a",
+  "sha256": "60f60e6ba624afd59e693a11e01a5f50ed5ce6d01c94f865f0731dc924862d37",
   "zipEntries": 386,
   "totalUncompressedBytes": 7822543,
   "mainLibrary": "H5P.MultiChoice",
@@ -29,5 +29,8 @@
     "passed": true,
     "test": "test/packages/genuine-multichoice-package.integration.test.mjs"
   },
-  "scope": "synthetic package validation only; no browser render or live Lumi server persistence/import-export round-trip claimed"
+  "scope": "synthetic package validation only; no browser render or live Lumi server persistence/import-export round-trip claimed",
+  "deterministicBuild": true,
+  "artifactId": 18469479502,
+  "artifactZipSha256": "f8bb7a80d4872e759b481051c5f619057b03e23864f8b715ce516ff627b74d87"
 }

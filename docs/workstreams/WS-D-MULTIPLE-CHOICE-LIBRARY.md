@@ -76,19 +76,19 @@ Complete immutable artifact manifest (source, commit/tag, archive filename, SHA-
 **WS-D acceptance: PASS for pinned source archive closure, recursive dependency closure, synthetic package assembly, and the bounded archive-validator acceptance test.** This closes the Paket 3 deliverable. It does not claim that the package has been rendered in a browser or executed by a fully provisioned Lumi Core/Editor runtime; those remain WS-B/WS-C/browser-E2E work.
 
 ### Immutable source archive acquisition
-- Successful GitHub Actions acquisition run: [53307705077](https://github.com/koenbroto25/cadas-h5p-production/actions/runs/53307705077), workflow commit `30723525238c553d63b685c7a67dbbaf84eb9dbe`.
-- Artifact ID: `18469304000`; artifact ZIP SHA-256: `ae95a0f94492560d233567616fd78581ebde48f1a20bd39186f1af43e41f4c73`.
+- Successful GitHub Actions acquisition run: [53308135110](https://github.com/koenbroto25/cadas-h5p-production/actions/runs/53308135110), workflow commit `268b8e3125c846c28ca44238465296bdbddfd736`.
+- Artifact ID: `18469479502`; artifact ZIP SHA-256: `ae95a0f94492560d233567616fd78581ebde48f1a20bd39186f1af43e41f4c73`.
 - Eleven source archives acquired from official H5P GitHub repositories at immutable commits. Byte lengths and SHA-256 values are recorded in `docs/evidence/hp1/ws-d-multichoice-archive-manifest.json`.
 - Exact archive hashes were computed over downloaded tar.gz bytes on the GitHub Actions runner, then rechecked by the fixture builder before extraction.
 - No unresolved dependency edges remain across the 11 selected runtime/editor libraries. Thirteen declared dependency edges were resolved, including FontAwesome and jQuery.ui.
 
 ### Synthetic H5P package
 - Fixture: `CADAS-MultiChoice-1.16.27.synthetic.h5p`.
-- Size: 5,884,154 bytes; SHA-256: `9ba1ace26b534e8a4b11e3a89cf5b6783a3c367276c753ae6b74a7371293ce9a`.
+- Size: 5,884,154 bytes; SHA-256: `60f60e6ba624afd59e693a11e01a5f50ed5ce6d01c94f865f0731dc924862d37`.
 - Contains 8 runtime libraries and 3 editor dependency libraries, all with exact pinned `library.json` versions.
 - ZIP contains 386 entries and 7,822,543 uncompressed bytes. The bounded validator limit for entries was raised from 256 to 512 to admit this complete source-derived package while retaining a finite cap.
 - The genuine-source integration test validates the generated .h5p with the production PoC archive validator and checks every runtime/editor library folder. The acquisition workflow runs this test before uploading the artifact.
-- Successful workflow run #53307705077 includes archive acquisition, recursive dependency checks, synthetic package build, validator test, and artifact upload — all steps SUCCESS.
+- Successful workflow run #53308135110 includes archive acquisition, recursive dependency checks, synthetic package build, validator test, and artifact upload — all steps SUCCESS.
 
 ### License evidence and limitation
 - License metadata/README/license-file evidence is retained per archive in the manifest. Most selected libraries declare MIT; H5P.JoubelUI and H5P.FontIcons have no `license` field in `library.json` but their pinned README contains the MIT license text.
@@ -99,3 +99,10 @@ Complete immutable artifact manifest (source, commit/tag, archive filename, SHA-
 - WS-D/Paket 3 is accepted for dependency closure and synthetic .h5p archive validation.
 - Not claimed: Lumi editor authoring UX, actual browser player execution, real user content, isolated-origin security, persistence round-trip through a running H5P server, or Production readiness. Those are separate gates.
 - All fixture content is synthetic. No real Lumi export was requested or used.
+
+
+### Reproducible fixture build — final verification
+- Builder now assigns fixed ZIP timestamps and stable file attributes, avoiding per-run timestamp drift in the `.h5p` hash.
+- Final acquisition/build/test workflow run `53308135110` — SUCCESS; CI #111 / run `53308135020` — SUCCESS on exact SHA `268b8e3125c846c28ca44238465296bdbddfd736`.
+- Final artifact ID `18469479502`, artifact ZIP SHA-256 `f8bb7a80d4872e759b481051c5f619057b03e23864f8b715ce516ff627b74d87`.
+- Final deterministic fixture SHA-256: `60f60e6ba624afd59e693a11e01a5f50ed5ce6d01c94f865f0731dc924862d37` (5,884,154 bytes; 386 entries). The package-evidence file and manifest JSON are clean, parseable JSON.

@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.23
+- Versi: 1.24
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -300,6 +300,10 @@ The latest implementation commits are:
 7. **Update roadmap and CI evidence:** only mark each gate PASS when its exact acceptance suite succeeds on exact SHA. Keep production deployment blocked pending isolation and legal review.
 
 ### Change log
+### 1.24 — 2027-01-02
+- Final deterministic Paket 3 rebuild: fixed ZIP timestamps/file attributes; final `.h5p` SHA-256 `60f60e6ba624afd59e693a11e01a5f50ed5ce6d01c94f865f0731dc924862d37` (5,884,154 bytes, 386 entries). Workflow run `53308135110` SUCCESS; CI #111 / run `53308135020` SUCCESS on exact SHA `268b8e3125c846c28ca44238465296bdbddfd736`.
+- Final acquisition artifact ID `18469479502`, artifact ZIP SHA-256 `f8bb7a80d4872e759b481051c5f619057b03e23864f8b715ce516ff627b74d87`. Evidence files updated to the final run and hash.
+
 ### 1.23 — 2027-01-02
 - Paket 3 / WS-D accepted for pinned H5P.MultiChoice source archive closure and synthetic package validation. GitHub Actions run `53307705077` SUCCESS; 11 upstream archives byte-hashed, 13 recursive dependency edges resolved, 8 runtime + 3 editor libraries included.
 - Synthetic fixture `CADAS-MultiChoice-1.16.27.synthetic.h5p`: 5,884,154 bytes, SHA-256 `9ba1ace26b534e8a4b11e3a89cf5b6783a3c367276c753ae6b74a7371293ce9a`; 386 ZIP entries. The validator's bounded entry cap increased from 256 to 512; single-token H5P machine names such as `FontAwesome` are now accepted.
