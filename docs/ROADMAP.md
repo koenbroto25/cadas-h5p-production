@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.12
+- Versi: 1.13
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -66,15 +66,19 @@ Research, API mapping, license review and test design can proceed in parallel. C
 **Exit:** documented distribution decision and obligations for exact shipped graph. No model-generated legal clearance.
 
 ### WS-B — Lumi runtime & assets (HP1/HP2)
-**Status:** API discovery PASS; asset pinning and browser execution OPEN.
-- Pin official H5P Core/Editor assets to immutable refs and verify hashes/licenses.
+**Status:** API/source manifests pinned; asset archive hashes and browser execution OPEN.
+- Lumi source tag `v11.0.46` peels to commit `26e254d5d1d6850a6137976f9b926822f518d5ae`; editor/player asset-list JSON reviewed at this immutable source.
+- Core asset list requires jQuery, H5P core event/xAPI/content/action-bar scripts, request queue and tooltip (player); editor additionally requires editor scripts, CKEditor, Hub client and editor CSS.
+- Pin official H5P Core/Editor asset archives to immutable refs and verify hashes/licenses. Core API target 1.28; `h5p-php-library` tag `1.28.0` commit `2aeb0b83fa603e331381b3a6b8bf42c3773ba140`. Editor PHP library release/tag compatibility and archive hash remain unverified.
 - Define local browser harness after server routes and valid activity exist.
 - Prove editorloaded/saved/save-error and player initialized/xAPI in browser.
 **Exit:** browser editor/player runs against CADAS adapter with pinned assets and provenance.
 
 ### WS-C — CADAS server adapter (HP2)
-**Status:** source/route discovery only; no HTTP implementation.
-- Implement local-only adapter using exact Lumi 11.0.46 H5PEditor, H5PPlayer and H5PAjaxEndpoint APIs.
+**Status:** official adapter selected; local HTTP integration not implemented.
+- Preferred adapter: official `@lumieducation/h5p-express@11.0.46`, source in Lumi monorepo tag `v11.0.46` (peeled commit `26e254d5d1d6850a6137976f9b926822f518d5ae`). Its package manifest depends on `@lumieducation/h5p-server ^11.0.46` and Express `5.2.1`.
+- Official Express adapter covers AJAX, content/library/temp files, params, download, user data, finished data, and static Core/Editor assets. It does not provide CADAS content CRUD pages or the Web Component editor/player model endpoints.
+- Implement local-only integration using exact Lumi 11.0.46 H5PEditor, H5PPlayer and H5PAjaxEndpoint APIs; use official Express router rather than duplicating its AJAX controller.
 - Inject trusted synthetic user server-side; browser identity is never authoritative.
 - Implement bounded editor/player model, save, AJAX, content/temp file routes required by the selected activity/editor.
 - Validate IDs, payloads, filenames, ranges, file sizes and errors; preserve range responses.
@@ -118,13 +122,19 @@ Detailed evidence:
 ## 7. Immediate next execution
 1. Resolve exact distributable archives, SHA-256 and compatibility for the complete WS-D graph.
 2. Pin WS-B Core/Editor assets.
-3. Implement WS-C local HTTP adapter and integration tests.
+3. Integrate the official `h5p-express@11.0.46` router in a local-only harness, add server-owned identity/permission adapter and Web Component model/save endpoints; test integration.
 4. Join WS-B/C/D for browser Create/Edit/Save/Reload/Preview/Play.
 5. Prove restart persistence (WS-E).
 6. Complete WS-A owner/counsel decision and notices before any redistribution/release.
 7. Implement WS-F; then HP8. No deploy/provisioning without explicit approval.
 
 ## 8. Change log
+### 1.13 — 2027-01-02
+- CI #65 SUCCESS on SHA `41a51bf58ba7410969b07d1d301de6433c8267c6`.
+- Pinned Lumi monorepo tag `v11.0.46` to peeled commit `26e254d5d1d6850a6137976f9b926822f518d5ae`; reviewed exact player/editor asset lists and official `h5p-express@11.0.46` route adapter source.
+- Pinned H5P Core API 1.28 source tag `1.28.0` at `2aeb0b83fa603e331381b3a6b8bf42c3773ba140`; editor PHP asset release compatibility remains open.
+- WS-C selects official `@lumieducation/h5p-express@11.0.46` rather than handwritten duplicate AJAX routes; no HTTP runtime implementation or browser proof claimed.
+
 ### 1.12 — 2027-01-02
 - Recorded CI #64 SUCCESS and evidence child HEAD `4625b06b4c49a7cc18d39158b3d1c6c0e79bc1ec`.
 - Pinned H5P.FontAwesome 4.5.6 source commit `49f57629864f80d0bc339ccf3b99f172106d20b4` (MIT code + SIL OFL 1.1 font) and jQuery.ui 1.10.22 source commit `3c4d7f373e6a18ca71fdc4be48fa6b062ff2134d` (MIT).
