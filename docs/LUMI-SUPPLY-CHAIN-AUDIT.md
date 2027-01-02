@@ -1,5 +1,7 @@
 # Lumi 11.0.46 — P0 Supply-Chain Audit Decision
 
+Roadmap authority: [H5P Production docs/ROADMAP.md](ROADMAP.md). This document is technical evidence for the P0 candidate; subsequent consuming-application decisions and phase acceptance are governed by the roadmap.
+
 Audit date: 2026-12-30
 Repository: `koenbroto25/cadas-h5p-production`
 Branch: `main`

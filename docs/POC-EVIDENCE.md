@@ -1,6 +1,6 @@
 # HP-P2 / HP-P3 PoC Evidence
 
-This is a subordinate implementation/evidence note, not a roadmap. The sole authoritative acceptance source is the LES CADAS LMS master roadmap, Section 13.103.
+This is a subordinate implementation/evidence note, not a roadmap. The sole authoritative H5P Production phase/status/acceptance source is [docs/ROADMAP.md](ROADMAP.md). The LES CADAS LMS roadmap records cross-project dependencies only.
 
 ## Current implementation scope
 - Node.js 22 package baseline with no third-party runtime dependency.

@@ -1,6 +1,6 @@
 # LES CADAS Integration Contract — Initial Boundary
 
-This is a subordinate draft contract. The master roadmap at https://github.com/koenbroto25/les-cadas-lms/blob/main/docs/ROADMAP.md (Section 13.103) controls phase, status and acceptance decisions.
+This is a subordinate draft contract. The sole authoritative H5P Production roadmap at [docs/ROADMAP.md](ROADMAP.md) controls phase, status and acceptance decisions. The LMS roadmap records cross-project dependencies only.
 
 ## Authority boundary
 

@@ -1,5 +1,7 @@
 # Local H5P Engine Trial (Windows)
 
+Roadmap authority: [H5P Production docs/ROADMAP.md](ROADMAP.md). This note records local reference-demo procedure and evidence only; it does not define phase status or acceptance.
+
 Purpose: get a real H5P editor/player running locally as an engine feasibility trial while CADAS integration is built. This is an upstream Lumi demo, **not** the CADAS application and not evidence that HP-P2 is accepted.
 
 ## Safety boundary

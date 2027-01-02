@@ -1,6 +1,6 @@
 # Security and Threat Model — Technical Reference
 
-Subordinate to the master roadmap: https://github.com/koenbroto25/les-cadas-lms/blob/main/docs/ROADMAP.md (Section 13.103).
+Subordinate to the sole authoritative H5P Production roadmap: [docs/ROADMAP.md](ROADMAP.md). The LES CADAS LMS roadmap records cross-project dependencies only.
 
 ## Assets
 

@@ -1,6 +1,6 @@
 # CADAS H5P Production — Architecture Reference
 
-This is a subordinate technical reference. The sole authoritative roadmap is [LES CADAS LMS docs/ROADMAP.md, Section 13.103](https://github.com/koenbroto25/les-cadas-lms/blob/main/docs/ROADMAP.md).
+This is a subordinate technical reference. The sole authoritative H5P Production roadmap is [docs/ROADMAP.md](ROADMAP.md) in this repository. The LMS roadmap records cross-project dependencies only.
 
 ## Components
 
