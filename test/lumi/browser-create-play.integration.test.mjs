@@ -158,12 +158,14 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   assert.ok(await answerRows.count() >= 2, 'MultiChoice must expose at least two answer rows');
   for (const [index, value] of [[0, '2'], [1, '3']]) {
     const row = answerRows.nth(index);
-    const richEditor = row.locator('.ck-editor__editable[contenteditable="true"]');
-    const legacyEditor = row.locator('.ckeditor[contenteditable="true"]');
-    const field = richEditor.or(legacyEditor).first();
+    const field = row.locator('.ck-editor__editable[contenteditable="true"]:visible, .ckeditor[contenteditable="true"]:visible').first();
     await field.waitFor({ state: 'visible', timeout: 15000 });
     await field.fill(value);
-    await expectText(field, value);
+    // Lumi/CKEditor hides the original .ckeditor source node after it mounts
+    // the live editable. Re-query the visible editor instead of asserting on
+    // the now-hidden source element retained by the previous locator.
+    const liveField = row.locator('.ck-editor__editable[contenteditable="true"]:visible, .ckeditor[contenteditable="true"]:visible').first();
+    await expectText(liveField, value);
   }
   const correctBoxes = editorFrame.locator('.field-name-correct input[type="checkbox"]');
   await correctBoxes.first().check();
@@ -172,8 +174,8 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
     'exactly one MultiChoice answer must be marked correct');
   assert.deepEqual(
     await answerRows.evaluateAll((rows) => rows.map((row) => {
-      const field = row.querySelector('.ck-editor__editable[contenteditable="true"]') ||
-        row.querySelector('.ckeditor[contenteditable="true"]');
+      const field = row.querySelector('.ck-editor__editable[contenteditable="true"]:not([style*="display: none"])') ||
+        row.querySelector('.ckeditor[contenteditable="true"]:not([style*="display: none"])');
       return (field?.innerText || field?.textContent || '').trim();
     })),
     ['2', '3'],
