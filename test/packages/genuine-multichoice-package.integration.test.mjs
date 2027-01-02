@@ -31,5 +31,9 @@ test('accepts the genuine-source synthetic MultiChoice package and complete runt
       `missing installed library source: ${name}`);
   }
   assert.ok(result.files.includes('content/content.json'));
+  assert.equal(result.files.some((path) => /\/Documentation\//.test(path)), false,
+    'source documentation must not be shipped in the runtime fixture');
+  assert.equal(result.files.some((path) => /\.(?:yml|mjs)$/.test(path)), false,
+    'repository build metadata must not be shipped in the runtime fixture');
   assert.equal(createHash('sha256').update(archive).digest('hex').length, 64);
 });

@@ -75,6 +75,10 @@ export async function createLocalLumiRuntime({
     maxTotalSize: 64 * 1024 * 1024
   });
   await config.load();
+  // These raster formats are required by the pinned official jQuery.ui library
+  // (image sprites and the animated overlay). This is a narrow local synthetic
+  // PoC extension; package validation remains enabled.
+  config.libraryWhitelist = `${config.libraryWhitelist} png gif`;
 
   const contentUserDataStorage = new fsImplementations.FileContentUserDataStorage(paths.userData);
   const editor = createFilesystemEditor(

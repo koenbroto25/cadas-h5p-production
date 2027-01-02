@@ -142,6 +142,8 @@ jobs:
           run-id: 53308135110
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: /tmp/ws-d
+      - name: Rebuild the deterministic runtime-only MultiChoice fixture
+        run: python3 scripts/build-multichoice-fixture.py --source-dir /tmp/ws-d --output /tmp/ws-d/CADAS-MultiChoice-1.16.27.synthetic.h5p
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Execute real Lumi HTTP and fresh-process persistence integration

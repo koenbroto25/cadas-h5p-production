@@ -100,3 +100,10 @@ A DB-free CI integration harness is being added against the exact Lumi 11.0.46 r
 - Server process A shutdown, process B startup on the same local data root, and editor/player reload equality checks.
 
 The test uses synthetic content and temporary local filesystem storage. The test-only fixture-writing endpoint exists only in scripts/start-local-lumi-test-server.mjs; it is not part of the application adapter. Acceptance remains OPEN until this exact-SHA integration job reaches SUCCESS. This is not a browser Create → Play test and does not prove production persistence.
+
+
+## Real HTTP test finding — package upload allowlist (2027-01-02)
+
+The first real Lumi upload attempt reached the official `uploadPackage` validator and was rejected with `not-in-whitelist` findings. This is useful integration evidence: the request reached Lumi's actual package-validation path, but no upload/save/restart PASS is claimed.
+
+Source archive inspection identified non-runtime documentation/build files in the `H5P.Components` source archive and raster image sprites in the official `jQuery.ui` package. The fixture builder now excludes repository documentation/build metadata while preserving runtime assets. The local synthetic runtime extends Lumi's default library file allowlist only with `png gif`, required by the pinned jQuery UI image sprites. Package validation remains active; this does not relax HTML/JS validation or production security controls. The integration test rebuilds the fixture from hash-verified source archives before upload.

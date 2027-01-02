@@ -70,6 +70,13 @@ def main():
                 if not member.isfile() or member.name == f"{root}/":
                     continue
                 rel = pathlib.PurePosixPath(member.name).relative_to(root).as_posix()
+                # Source archives contain author documentation and repository build
+                # metadata that are not runtime assets and may not be in H5P's
+                # library upload allowlist. Keep the shipped runtime surface only.
+                if rel.startswith(("Documentation/", ".github/")) or rel in ("crowdin.yml", "eslint.config.mjs"):
+                    continue
+                if rel.endswith((".yml", ".mjs")):
+                    continue
                 if not safe_member(rel):
                     raise SystemExit(f"Unsafe source archive path: {name}/{rel}")
                 stream = tf.extractfile(member)
