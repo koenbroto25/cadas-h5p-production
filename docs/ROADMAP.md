@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.29
+- Versi: 1.30
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -605,3 +605,60 @@ Bagian ini adalah status otoritatif terbaru dan mengoreksi status historis yang 
 - Tidak ada Neon Production DB write/migration/schema/RLS, Vercel deploy, domain/DNS/TLS/provisioning, cloud storage/worker atau secret changes tanpa izin eksplisit.
 - Synthetic content/identity dan local temporary filesystem saja; jangan meminta genuine Lumi export.
 - Tidak mengklaim browser E2E PASS berdasarkan tampilan editor saja; acceptance harus mencakup isi form, save, reload, play, feedback, xAPI/score dan pemeriksaan error.
+
+
+## 2E. Progress check dan koreksi blocker — 2027-01-03 (v1.30)
+
+Bagian ini adalah status otoritatif terbaru. Status historis 2A–2D dipertahankan sebagai audit trail.
+
+### CI exact-SHA terakhir
+- Engineering/workflow SHA yang diuji: `e978a166cee8597fe20bb45f2fee4421b05482d8`.
+- CI #146 / run `53321882348`: **FAILURE**, tetapi 5 dari 6 job selesai SUCCESS:
+  1. Repository baseline, governance, syntax dan unit/contract tests — SUCCESS.
+  2. Core/Editor asset acquisition dan provenance — SUCCESS.
+  3. Dependency lock, clean install, npm audit, CycloneDX SBOM dan runtime smoke test — SUCCESS.
+  4. Real Lumi HTTP package upload, save/load, Range, dan fresh-process restart — SUCCESS.
+  5. Commit supply-chain evidence — SUCCESS.
+  6. Browser Create → Edit → Save → Reload → Preview → Play — FAILED.
+- CI #146 memastikan WS-C local synthetic PoC tetap PASS pada exact SHA ini; browser gate belum lulus.
+- CI concurrency sudah diubah menjadi `cancel-in-progress: false`; run #146 berjalan sampai terminal, bukan dibatalkan oleh push berikutnya.
+- Main HEAD saat pemeriksaan: `61e94e2d9e75bd0aca3484d12c216c6dcb32a1af` (evidence child commit otomatis setelah run #146). Engineering SHA yang diuji tetap `e978a166cee8597fe20bb45f2fee4421b05482d8`.
+
+### Diagnosis browser failure — berdasarkan trace run #146
+- Browser berhasil mengunduh asset, menjalankan Chromium, membuka Lumi Hub dan merender editor MultiChoice sungguhan.
+- Test gagal saat menunggu response `POST /api/editor` status 201. Callback save tidak pernah mencapai endpoint tersebut.
+- Trace menunjukkan editor mengirim request AJAX library ke URL malformed:
+  `/h5p/ajax?action=libraries&?&templateId=3002458351&...`
+  Server menjawab HTTP 400 `malformed-request`; kemudian komponen editor melaporkan `validation-error`.
+- Ini menunjukkan query parameter `templateId` pada URL halaman test ikut mencemari URL AJAX Lumi. Browser test juga perlu memastikan seluruh required MultiChoice fields terisi dengan benar; screenshot menunjukkan field jawaban kedua kosong.
+- Browser artifact run #146: ID `18474284514`, SHA-256 ZIP `5527c8106b3132d704e1849dbfc7302851b8d37f6bfc8ec2dd8d5393abd8a360`. Screenshot dan trace diperiksa.
+- Jangan mengklasifikasikan ini sebagai kegagalan real H5P runtime keseluruhan: editor telah dirender, tetapi authoring/save belum lulus karena test harness/AJAX URL dan form validity. Juga jangan mengklaim browser PASS.
+
+### Gate status terkini
+| Workstream / gate | Status v1.30 | Bukti / batas |
+|---|---|---|
+| WS-A — supply chain/legal | TECHNICAL INVENTORY PASS / LEGAL OPEN | Audit/SBOM ada; lisensi dan distribusi GPL/third-party notices belum mendapat keputusan final. |
+| WS-B — Core/Editor assets | LOCAL ASSET ACQUISITION PASS | CI #146: 67 Core files, 216 Editor files, 57 required paths, provenance dan hashes tervalidasi. |
+| WS-C — real HTTP | LOCAL SYNTHETIC PoC PASS | CI #146 real package upload, HTTP save/load, Range dan restart process lulus. |
+| WS-E — browser authoring/play | FAILED / FIX REQUIRED | Browser editor tampil; malformed AJAX URL karena query templateId dan validasi field menghalangi save. Belum ada end-to-end pass. |
+| WS-E — process restart | LOCAL SYNTHETIC HTTP PASS | Fresh process membaca ulang data pada filesystem sementara yang sama; browser-authored content restart belum diuji. |
+| WS-F — workflow | STATE MACHINE ONLY / PERSISTENCE OPEN | State machine tersedia; durable store, audit integrity, atomic concurrency dan authorization integration belum selesai. |
+| HP7 — isolation/security | BLOCKED / NOT ACCEPTED | Grant, revocation, replay, origin/CSP/cookie boundary dan adversarial tests belum lulus. |
+| HP8 — final acceptance | NOT STARTED | Belum memenuhi semua technical, legal, security, recovery, accessibility, performance, operational dan approval gates. |
+
+### Rencana kerja berurutan
+1. **Browser harness/AJAX URL:** ubah test page agar membaca `templateId` lalu menghapus query string dari browser URL sebelum H5P Editor diinisialisasi (atau pindahkan fixture ID ke mekanisme non-query yang aman). Tambahkan assertion bahwa URL AJAX yang terbentuk bersih dan request library tidak 400.
+2. **Validasi form MultiChoice:** gunakan locator per answer row, re-query setelah setiap edit dinamis, pastikan minimal dua opsi terisi dan tepat satu jawaban benar; isi semua required feedback fields. Assert state form sebelum menekan Save.
+3. **Save dan reload:** tunggu response aktual, periksa body/status dan content ID; buka ulang pada halaman tanpa query tambahan; pastikan pertanyaan, opsi, correct answer dan metadata tetap sama.
+4. **Player:** buktikan rendered activity, submit jawaban benar/salah, feedback, xAPI verb/result/score dan nihil console/network errors.
+5. **Browser restart:** simpan konten lewat browser, stop process A, start process B pada data root sama, lalu reload editor/player dan bandingkan ID/metadata/params/library/checksum.
+6. **WS-F persistence:** implement file-backed local repository dengan atomic replace, revision conflict handling, immutable version/hash, idempotency dan append-only audit; tambahkan race/concurrency, restart dan tamper tests. Tetap temporary filesystem; jangan sentuh Neon.
+7. **HP7 + WS-A legal:** local-only launch-grant verifier dan abuse matrix; final dependency/license/notices inventory serta keputusan Owner/counsel.
+8. **HP8:** baru mulai acceptance final setelah browser, WS-F, HP7 dan legal gates tertutup; lengkapi recovery, accessibility, performance, runbook dan explicit approval.
+
+### Proses dan guardrails
+- Semua perubahan hanya pada branch `main`; satu engineering commit pada satu waktu dan tunggu seluruh CI exact-SHA terminal.
+- `cancel-in-progress: false` dipertahankan supaya run acceptance tidak saling membatalkan.
+- Tidak ada Production DB writes/migrations, Vercel deploy, public origin, DNS/TLS, cloud storage/worker provisioning atau secret changes tanpa izin eksplisit.
+- Gunakan synthetic fixture/identity dan local-only runtime. Jangan meminta genuine Lumi exports.
+- Roadmap harus diperbarui lagi setelah setiap paket engineering dengan SHA, run ID, job conclusion dan bukti yang dapat diperiksa.
