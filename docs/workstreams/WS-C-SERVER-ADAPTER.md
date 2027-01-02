@@ -1,7 +1,7 @@
 # WS-C — CADAS-Owned H5P Server Adapter
 
 Date: 2027-01-02  
-Status: LOCAL LUMI RUNTIME FACTORY IMPLEMENTED AND CONSTRUCTION-TESTED / HTTP REAL-CONTENT INTEGRATION OPEN
+Status: LOCAL LUMI RUNTIME FACTORY PASS / HTTP BOUNDARY AND CALLBACK CONTRACT TESTED / REAL H5P CONTENT FLOW OPEN
 
 ## Exact source reviewed
 Lumi upstream `v11.0.46`, peeled commit `26e254d5d1d6850a6137976f9b926822f518d5ae`:
@@ -61,6 +61,22 @@ The official router import was corrected to the named export `h5pAjaxExpressRout
 - CI #86 SUCCESS on exact SHA `9276c3a8414b8b0acc47bdab15ead90b151b0aee` (run `53289083779`); repository baseline/PoC tests and Lumi dependency/SBOM job both passed.
 - CI #85 FAILED because the new test exposed the default-vs-named router import error. The import was corrected; CI #86 is the passing rerun.
 - Paket 1 acceptance is **PASS** for runtime construction/composition only. It does not prove that Core/Editor browser assets are populated, that a real H5P library can be saved/played, or that full HTTP create/edit/save/player/AJAX flows work.
+
+## Paket 2 — HTTP integration and callback contract evidence (2027-01-02)
+
+### Implemented
+- `test/lumi/local-runtime-http.integration.test.mjs` calls the real `createLocalLumiRuntime()` factory, which composes actual Lumi editor/player instances and the official `h5pAjaxExpressRouter`.
+- Covered HTTP scenarios: new editor model, safe 404 for unknown content, malformed save payload rejection, official AJAX router mount probe, and browser identity headers ignored in favor of server-owned synthetic identity.
+- Fixed existing editor model mapping in `src/lumi/server-api.mjs`. The pinned Lumi `getContent()` contract is `{ h5p, library, params: { metadata, params } }`; the Web Component expects top-level `library`, `metadata`, and content `params`. The adapter now returns that exact shape.
+- Added `test/lumi/server-api.test.mjs` for existing editor model shape, new editor model behavior, and save callback forwarding of library string, metadata and parameters.
+
+### CI evidence
+- CI #89 SUCCESS, run `53290433473`, exact SHA `5c7a761d1ece631c9692ce445fb816a6edcd915c`: real Lumi runtime HTTP integration tests and consuming dependency checks passed.
+- CI #91 SUCCESS, run `53291941966`, exact SHA `f030c7de68e04351a4de686abefdca888a8c2180`: server API contract tests, syntax/baseline suite and consuming dependency checks passed.
+- Roadmap update CI #92: run `53292016071`, commit `e047c14f3d1f960e1de1ea74ac80ca71d174625f`; repository test, consuming graph and evidence commit jobs completed successfully.
+
+### Paket 2 assessment
+**PARTIAL PASS.** Real Lumi runtime HTTP and callback/model contract tests pass. This does not prove a successful real H5P package save/reload, populated player execution, content/temp file streaming or complete browser AJAX flow. Current test Core/Editor directories are empty and no valid synthetic H5P library archive is present. Those acceptance items remain dependent on WS-B asset closure and WS-D library archive closure.
 
 ## Remaining WS-C work — Paket 2
 1. Supply verified pinned Core/Editor assets and a genuine synthetic H5P library fixture from the separate WS-B/WS-D workstreams.
