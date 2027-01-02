@@ -1,4 +1,7 @@
 import { Readable } from 'node:stream';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import { createLocalLumiRuntime } from '../src/lumi/local-runtime.mjs';
 
 for (const key of ['H5P_DATA_DIR', 'H5P_CORE_PATH', 'H5P_EDITOR_PATH']) {
@@ -53,6 +56,18 @@ runtime.editor.uploadPackage = async (...args) => {
     throw error;
   }
 };
+
+
+const require = createRequire(import.meta.url);
+const testScriptsDir = path.dirname(fileURLToPath(import.meta.url));
+const webcomponentsBundle = require.resolve('@lumieducation/h5p-webcomponents');
+runtime.app.get('/__test/webcomponents.js', (_req, res) => res.sendFile(webcomponentsBundle));
+runtime.app.get('/__test/browser-page.js', (_req, res) =>
+  res.sendFile(path.join(testScriptsDir, 'h5p-browser-test-page.js'))
+);
+runtime.app.get(['/__test/editor', '/__test/player'], (_req, res) =>
+  res.sendFile(path.join(testScriptsDir, 'h5p-browser-test-page.html'))
+);
 
 // Test-only fixture writer. This process is launched only by the DB-free CI
 // integration test and is not imported by the production application.

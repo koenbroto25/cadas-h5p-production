@@ -151,14 +151,68 @@ jobs:
         run: npm ci --no-audit --no-fund && npm run build
       - name: Rebuild the deterministic runtime-only MultiChoice fixture
         run: python3 scripts/build-multichoice-fixture.py --source-dir /tmp/ws-d --components-dist /tmp/h5p-components-source/dist --output /tmp/ws-d/CADAS-MultiChoice-1.16.27.synthetic.h5p
+      - name: Resolve lockfile for Playwright and repository dependencies
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Upload rebuilt runtime fixture for browser E2E
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-multichoice-runtime-${{ github.sha }}
+          path: /tmp/ws-d/CADAS-MultiChoice-1.16.27.synthetic.h5p
+          if-no-files-found: error
+          retention-days: 7
       - name: Execute real Lumi HTTP and fresh-process persistence integration
         env:
           H5P_FIXTURE_PATH: /tmp/ws-d/CADAS-MultiChoice-1.16.27.synthetic.h5p
           H5P_CORE_PATH: /tmp/lumi-assets/core
           H5P_EDITOR_PATH: /tmp/lumi-assets/editor
         run: node --test test/lumi/local-runtime-real-http-restart.integration.test.mjs
+
+
+  browser-create-play:
+    name: Browser Create → Edit → Save → Reload → Preview → Play
+    needs: [real-http-and-restart, lumi-browser-assets]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download pinned Lumi Core/Editor asset bundle from this run
+        uses: actions/download-artifact@v4
+        with:
+          name: lumi-browser-assets-${{ github.sha }}
+          path: /tmp/lumi-assets
+      - name: Download rebuilt runtime fixture from real HTTP job
+        uses: actions/download-artifact@v4
+        with:
+          name: synthetic-multichoice-runtime-${{ github.sha }}
+          path: /tmp/ws-d
+      - name: Resolve lockfile and install pinned dependencies
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci --no-audit --no-fund
+      - name: Install pinned Playwright Chromium
+        run: npx playwright install chromium --with-deps
+      - name: Execute browser authoring and playback vertical slice
+        env:
+          H5P_BROWSER_TEST: "1"
+          H5P_FIXTURE_PATH: /tmp/ws-d/CADAS-MultiChoice-1.16.27.synthetic.h5p
+          H5P_CORE_PATH: /tmp/lumi-assets/core
+          H5P_EDITOR_PATH: /tmp/lumi-assets/editor
+        run: node --test test/lumi/browser-create-play.integration.test.mjs
+      - name: Upload browser screenshots and trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h5p-browser-create-play-${{ github.sha }}
+          path: /tmp/cadas-h5p-browser-artifacts
+          if-no-files-found: warn
+          retention-days: 7
 
   commit-verified-lumi-evidence:
     name: Commit verified lockfile and supply-chain evidence
