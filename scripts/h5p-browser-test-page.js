@@ -8,10 +8,12 @@
     document.body.dataset.error = 'webcomponents-api-not-found';
     throw new Error('Lumi Web Components UMD export was not found on window.');
   }
-  api.defineElements();
-
+  // Capture test-only routing parameters before Lumi is initialized, then
+  // remove them so the H5P AJAX URL builder cannot inherit page query data.
   const query = new URLSearchParams(window.location.search);
   const mode = window.location.pathname.endsWith('/player') ? 'player' : 'editor';
+  window.history.replaceState(window.history.state, '', window.location.pathname);
+  api.defineElements();
   if (mode === 'editor') {
     const initialId = query.get('contentId') || 'new';
     const templateId = query.get('templateId');
