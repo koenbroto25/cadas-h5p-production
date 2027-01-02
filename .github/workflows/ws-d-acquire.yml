@@ -35,13 +35,13 @@ jobs:
             ("H5PEditor.RangeList", "h5p/h5p-editor-range-list", "3f8910b290cc5efa6dacbfb081a478524aa3f18d", "1.0.13"),
             ("H5PEditor.ShowWhen", "h5p/h5p-editor-show-when", "93678737300e084cb9390a691d3e1ad4e793fbaa", "1.0.9"),
             ("H5PEditor.TableList", "h5p/h5p-editor-table-list", "0309d50fe50b008a2c35e5674b0bbedec1785c7e", "1.0.4"),
-            ("FontAwesome", "h5p/h5p-font-awesome", "49f57629864f80d0bc339ccf3b99f172106d20b4", "4.5.6"),
-            ("jQuery.ui", "h5p/h5p-jquery-ui", "3c4d7f373e6a18ca71fdc4be48fa6b062ff2134d", "1.10.22"),
           ]
 
           report = []
+          unresolved = [\n              {"name":"FontAwesome","source_commit":"49f57629864f80d0bc339ccf3b99f172106d20b4","reason":"Repository slug not verified; prior candidate h5p/h5p-font-awesome returns 404."},\n              {"name":"jQuery.ui","source_commit":"3c4d7f373e6a18ca71fdc4be48fa6b062ff2134d","reason":"Repository slug not verified; prior candidate h5p/h5p-jquery-ui returns 404."}\n          ]
           os.makedirs("ws-d-acquired", exist_ok=True)
           for name, repo, commit, expected_version in entries:
+              print(f"Acquiring {name} from {repo}@{commit}", flush=True)
               url = f"https://api.github.com/repos/{repo}/tarball/{commit}"
               req = urllib.request.Request(url, headers={"User-Agent":"CADAS-H5P-WS-D-Acquisition/1.0","Accept":"application/vnd.github+json"})
               with urllib.request.urlopen(req, timeout=90) as response:
@@ -89,7 +89,7 @@ jobs:
 
           pathlib.Path("ws-d-acquired/manifest.json").write_text(json.dumps(report, indent=2) + "\n")
           print("WS-D_ARCHIVE_MANIFEST_JSON_BEGIN")
-          print(json.dumps(report, indent=2))
+          print(json.dumps({"acquired":report,"unresolved":unresolved}, indent=2))
           print("WS-D_ARCHIVE_MANIFEST_JSON_END")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
               summary.write("# WS-D pinned upstream archive acquisition\n\n")
