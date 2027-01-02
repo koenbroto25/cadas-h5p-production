@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, lstatSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(process.argv[2] ?? '');
@@ -14,7 +14,7 @@ function collectFiles(dir, prefix = '') {
   for (const name of readdirSync(dir).sort()) {
     const full = path.join(dir, name);
     const rel = prefix ? `${prefix}/${name}` : name;
-    const st = statSync(full);
+    const st = lstatSync(full);
     if (st.isSymbolicLink()) throw new Error(`Symlink is not allowed in asset bundle: ${rel}`);
     if (st.isDirectory()) out.push(...collectFiles(full, rel));
     else if (st.isFile()) {
