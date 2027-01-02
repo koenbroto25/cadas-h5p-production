@@ -157,7 +157,7 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   await answerRows.nth(1).waitFor({ state: 'visible', timeout: 15000 });
   assert.ok(await answerRows.count() >= 2, 'MultiChoice must expose at least two answer rows');
   for (const [index, value] of [[0, '2'], [1, '3']]) {
-    const field = editorFrame.locator('.field-name-text').nth(index).locator('.ck-editor__editable[contenteditable="true"]');
+    const field = editorFrame.locator('.field-name-text').nth(index).locator('[contenteditable="true"]');
     await field.waitFor({ state: 'visible', timeout: 15000 });
     await field.fill(value);
     await expectText(field, value);
