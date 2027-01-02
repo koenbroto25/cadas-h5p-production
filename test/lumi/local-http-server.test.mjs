@@ -20,6 +20,12 @@ function makeApp(overrides = {}) {
   const ajaxRouter = () => {
     const router = express.Router();
     router.get('/probe', (req, res) => res.json({ userId: req.user.id, translation: req.t('probe') }));
+    router.post('/upload-probe', (req, res) => res.json({
+      userId: req.user.id,
+      fileName: req.files?.file?.name,
+      size: req.files?.file?.size,
+      hasTempPath: Boolean(req.files?.file?.tempFilePath)
+    }));
     return router;
   };
   const app = createLocalH5pHttpApp({
@@ -89,4 +95,19 @@ test('official AJAX router receives server-injected user and translator', async 
 test('requires server-owned identity and authorization functions', () => {
   assert.throws(() => makeApp({ user: { id: '', name: '' } }), /synthetic IUser/);
   assert.throws(() => makeApp({ authorizeContentId: null }), /authorizeContentId/);
+});
+
+
+test('official Lumi AJAX router receives bounded multipart files through req.files', async () => {
+  const { app } = makeApp();
+  const response = await request(app)
+    .post('/h5p/upload-probe')
+    .attach('file', Buffer.from('synthetic-h5p-upload'), 'fixture.bin');
+  assert.equal(response.status, 200, JSON.stringify(response.body));
+  assert.deepEqual(response.body, {
+    userId: syntheticUser.id,
+    fileName: 'fixture.bin',
+    size: Buffer.byteLength('synthetic-h5p-upload'),
+    hasTempPath: true
+  });
 });
