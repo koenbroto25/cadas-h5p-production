@@ -31,7 +31,7 @@ async function startServer(dataDir) {
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', (chunk) => {
       output += chunk;
-      const match = output.match(/READY:(\d+)/);
+      const match = output.match(/READY:(\\d+)/);
       if (match) { clearTimeout(timeout); resolve(Number(match[1])); }
     });
   });
@@ -120,21 +120,14 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   page.on('requestfailed', (req) => failedRequests.push({ url: req.url(), error: req.failure()?.errorText }));
   page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text()); });
 
-  // Create a new content record in the browser using the real editor component,
-  // preloaded with a valid synthetic MultiChoice model as an authoring template.
   await page.goto(server.baseUrl + '/__test/editor?templateId=' + encodeURIComponent(seedId));
   assert.equal(new URL(page.url()).search, '', 'test routing query must be removed before Lumi initializes');
-  // A new H5P editor first presents the content-type chooser. Select the
-  // already-installed MultiChoice library through the actual browser UI.
   const selectorFrame = await waitForFrameContaining(page, 'Multiple Choice');
   assert.ok(selectorFrame, 'new editor must show the installed content-type selector');
   await selectorFrame.getByRole('button', { name: 'Details', exact: true }).click();
   await page.screenshot({ path: path.join(artifactDir, 'content-type-details.png'), fullPage: true });
   const detailButtons = await selectorFrame.locator('button').allTextContents();
   console.log('H5P_CONTENT_TYPE_DETAIL_BUTTONS=' + JSON.stringify(detailButtons));
-  // The Hub heading itself has the accessible name "Select content type" and
-  // also matches broad role/name locators. Target the actual Use action inside
-  // the MultiChoice detail panel, not the heading toggle.
   const useButton = selectorFrame.locator('.h5p-hub-content-type-detail button.h5p-hub-button-primary').filter({ hasText: /^Use$/ });
   await useButton.waitFor({ state: 'visible', timeout: 15000 });
   await useButton.click();
@@ -146,9 +139,9 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   const answerRows = editorFrame.locator('.field-name-text');
   await answerRows.nth(1).waitFor({ state: 'visible', timeout: 15000 });
   assert.ok(await answerRows.count() >= 2, 'MultiChoice must expose at least two answer rows');
-  // H5P can rerender dynamic fields after each edit; resolve each row afresh.
   for (const [index, value] of [[0, '2'], [1, '3']]) {
-    const field = editorFrame.locator('.field-name-text').nth(index).locator('.ckeditor[contenteditable="true"]');
+    const field = editorFrame.locator('.field-name-text').nth(index).locator('.ck-editor__editable[contenteditable="true"]');
+    await field.waitFor({ state: 'visible', timeout: 15000 });
     await field.fill(value);
     await expectText(field, value);
   }
@@ -158,7 +151,7 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   assert.equal(await correctBoxes.evaluateAll((boxes) => boxes.filter((box) => box.checked).length), 1,
     'exactly one MultiChoice answer must be marked correct');
   assert.deepEqual(
-    await editorFrame.locator('.field-name-text [contenteditable="true"]').allTextContents(),
+    await editorFrame.locator('.field-name-text .ck-editor__editable[contenteditable="true"]').allTextContents(),
     ['2', '3'],
     'both answer values must be present before Save'
   );
@@ -182,7 +175,6 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   assert.equal(h5pAjaxRequests.some((url) => url.includes('?&')), false,
     'Lumi AJAX URL must not contain a malformed query separator');
 
-  // Open the just-created content in a fresh browser page and save it again.
   await page.goto(server.baseUrl + '/__test/editor?contentId=' + encodeURIComponent(createdId));
   const editFrame = await waitForFrameContaining(page, 'Title', 90000);
   assert.ok(editFrame, 'existing content must reload in the real editor');
@@ -197,7 +189,6 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   await page.getByRole('button', { name: 'Save' }).click();
   await editSave;
 
-  // Preview/Play using the actual Lumi player web component.
   await page.goto(server.baseUrl + '/__test/player?contentId=' + encodeURIComponent(createdId));
   const playerFrame = await waitForFrameContaining(page, 'Which number is even?', 90000);
   await page.screenshot({ path: path.join(artifactDir, 'player-initialized.png'), fullPage: true });
