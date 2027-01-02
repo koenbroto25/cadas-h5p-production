@@ -35,5 +35,7 @@ test('accepts the genuine-source synthetic MultiChoice package and complete runt
     'source documentation must not be shipped in the runtime fixture');
   assert.equal(result.files.some((path) => /\.(?:yml|mjs)$/.test(path)), false,
     'repository build metadata must not be shipped in the runtime fixture');
+  assert.ok(result.files.some((path) => path.endsWith('/LICENSE.txt')),
+    'upstream license text must be retained in the package with an allowed text extension');
   assert.equal(createHash('sha256').update(archive).digest('hex').length, 64);
 });

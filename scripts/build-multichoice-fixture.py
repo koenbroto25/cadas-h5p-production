@@ -77,6 +77,10 @@ def main():
                     continue
                 if rel.endswith((".yml", ".mjs")):
                     continue
+                # Preserve source license text while giving the H5P package
+                # validator an allowed, explicit text-file extension.
+                if pathlib.PurePosixPath(rel).name == "LICENSE":
+                    rel = str(pathlib.PurePosixPath(rel).with_name("LICENSE.txt"))
                 if not safe_member(rel):
                     raise SystemExit(f"Unsafe source archive path: {name}/{rel}")
                 stream = tf.extractfile(member)
