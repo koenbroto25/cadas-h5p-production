@@ -1,32 +1,54 @@
 # CADAS H5P Production
 
-Separate Tutor-facing H5P authoring, validation, batch generation, runtime and publishing application integrated with LES CADAS LMS.
+Separate Tutor-facing H5P authoring, validation, content-library management, runtime and publishing application integrated with LES CADAS LMS.
 
 ## Source of truth
 
-The sole authoritative project roadmap is maintained in [LES CADAS LMS docs/ROADMAP.md](https://github.com/koenbroto25/les-cadas-lms/blob/main/docs/ROADMAP.md), Section 13.103. This repository must not create a competing roadmap, milestone tracker or release-status document. All phase/status/priority/dependency/release decisions belong in that master roadmap.
+The sole authoritative development roadmap for this repository is [`docs/ROADMAP.md`](docs/ROADMAP.md). It governs H5P Production priorities, phases, status, dependencies, acceptance criteria and release decisions.
+
+Other documents under `docs/` (architecture, threat model, integration contract, local trial, PoC evidence and Lumi supply-chain audit) are subordinate technical references or evidence. They must not create competing roadmaps or override the status and acceptance decisions in `docs/ROADMAP.md`.
+
+The LES CADAS LMS roadmap may record cross-project milestones and integration dependencies, but it does not control detailed H5P Production engineering. CADAS Material remains the upstream workspace for pedagogical development and maturation of learning materials before they are prepared for H5P production.
 
 ## Repository rules
 
 - Use the single `main` branch only. Do not create feature, development, staging, preview, backup or temporary branches.
 - Commit directly to `main`; serialize commits and wait for CI to finish on each exact commit before the next commit.
 - Keep CI DB-free: no PostgreSQL service/container, DATABASE_URL, migrations, seeds or Production DB writes.
-- No Vercel deployment, domain/DNS changes, cloud/storage/worker provisioning, paid activation, or Neon Production schema/write operations without explicit operator approval.
-- Reuse the existing LES CADAS Neon Production `main` only after an approved schema/ownership/RLS review. Do not create another Neon project or database.
-- Do not request genuine Lumi Desktop exports until the LES CADAS Tutor dashboard is accessible and deployment is explicitly approved. Use synthetic fixtures meanwhile.
+- No Vercel deployment, domain/DNS/TLS changes, cloud/object-storage/worker provisioning, paid activation, or Neon Production schema/write operations without explicit operator approval.
+- Do not create another Neon project or database. Any future approved metadata integration must use the existing LES CADAS Neon Production main after schema, ownership and RLS review.
+- Do not request genuine Lumi Desktop exports until the LES CADAS Tutor dashboard/workflow is accessible and the relevant workflow is explicitly approved. Use synthetic fixtures meanwhile.
 - H5P packages and untrusted active content must never execute on the authenticated LMS origin.
+- Do not copy upstream Lumi demo configuration or node_modules into this application.
+- Do not claim a phase PASS without evidence meeting its acceptance criteria and exact-SHA CI where code changes.
+
+## Product and system boundaries
+
+H5P Production owns:
+- H5P authoring and content editing workflows.
+- Pinned content types and H5P libraries.
+- Package import, validation and export.
+- Drafts, immutable content versions, approval and publishing artifacts.
+- H5P preview/runtime delivery under a separately secured content origin.
+
+LES CADAS LMS remains authoritative for identity, roles, classes, enrollments, assignments, grade policy and student progress.
+
+CADAS Material is the upstream place for developing and maturing lesson content pedagogically. It is not replaced by H5P Production; content moves into H5P Production when ready to be converted into interactive H5P activities.
 
 ## Initial technical direction
 
-Serverless-first, not assumed 100% serverless: stateless short-lived APIs, durable object storage for packages/assets, isolated content origin, and a bounded worker/container for tasks that exceed function limits.
+Serverless-first, not assumed 100% serverless: stateless short-lived APIs, durable object storage for packages/assets, isolated content origin, and a bounded worker/container for tasks that exceed function limits. Any external service or infrastructure provisioning requires explicit approval.
 
-Candidate integration: `@lumieducation/h5p-server` and compatible editor/runtime packages, pending pinned-version, runtime, maintenance, security, dependency and per-library license review. These libraries are not a turnkey platform.
+Candidate integration: Lumi H5P server and compatible editor/runtime packages, subject to exact version pinning, runtime compatibility, maintenance, security, dependency, provenance and per-library license review. Lumi libraries are not a turnkey platform.
 
-CADAS must implement its own schema-aware generator/package builder for explicitly pinned H5P content types. Do not assume the H5P CLI is a general-purpose content authoring/batch-generation engine.
-
-LES CADAS remains authoritative for identity, roles, classes, enrollments, assignments, grade policy and student progress. H5P Production owns authoring, content libraries, package validation, immutable content versions and publishing artifacts.
+CADAS must implement its own schema-aware generator/package builder for explicitly pinned H5P content types. Do not assume the H5P CLI is a general-purpose content authoring or batch-generation engine.
 
 ## Technical references
 
-- [Master roadmap and delivery control](https://github.com/koenbroto25/les-cadas-lms/blob/main/docs/ROADMAP.md#13103--cadas-h5p-production-as-a-separate-repository-and-web-application-2026-12-29)
-- Architecture, threat model, API contracts, runbooks and test specifications in this repository are subordinate implementation references.
+- [H5P Production master development roadmap](docs/ROADMAP.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Security threat model](docs/SECURITY-THREAT-MODEL.md)
+- [Integration contract](docs/INTEGRATION-CONTRACT.md)
+- [Local Lumi trial instructions](docs/LOCAL-TRIAL.md)
+- [PoC evidence](docs/POC-EVIDENCE.md)
+- [Lumi supply-chain audit](docs/LUMI-SUPPLY-CHAIN-AUDIT.md)
