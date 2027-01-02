@@ -52,8 +52,10 @@ jobs:
           node-version: 22
       - name: Resolve exact dependency graph and generate lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Clean install from generated lockfile
-        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Assert no dependency lifecycle install scripts are declared
+        run: node --input-type=module -e "import fs from 'node:fs'; const l=JSON.parse(fs.readFileSync('package-lock.json','utf8')); const hits=Object.entries(l.packages ?? {}).filter(([p,v]) => p && v.hasInstallScript); if (hits.length) { console.error(hits); process.exit(1); } const p=JSON.parse(fs.readFileSync('package.json','utf8')); const hooks=['preinstall','install','postinstall','prepare'].filter(k => p.scripts?.[k]); if (hooks.length) { console.error(hooks); process.exit(1); } console.log('No dependency hasInstallScript flags or root install lifecycle hooks.');"
+      - name: Clean install from lockfile using default lifecycle behavior
+        run: npm ci --no-audit --no-fund
       - name: Audit actual consuming dependency graph
         shell: bash
         run: |

@@ -1,7 +1,7 @@
 # Lumi Consuming Integration Decision — HP1
 
 Date: 2027-01-02  
-Status: **PROVISIONAL PACKAGE SELECTION — NOT HP1 PASS**  
+Status: **PROVISIONAL PACKAGE SELECTION — HP1 IN PROGRESS**  
 Authority: [docs/ROADMAP.md](ROADMAP.md)
 
 ## Decision
@@ -22,7 +22,7 @@ The initial direct runtime package set is:
 | `@lumieducation/h5p-svg-sanitizer` | `11.0.46` | Defer pending API review | Establish whether the server already supplies the required sanitization path and whether direct use is appropriate |
 | `@lumieducation/h5p-clamav-scanner` | `11.0.46` | Defer | Requires external scanning service; not a prerequisite for local editor integration |
 
-This is a narrow candidate selection, not a claim that integration is complete. Transitive dependencies still require resolution and assessment from the consuming lockfile.
+This is a narrow candidate selection, not a claim that integration is complete. The exact consuming graph is committed in package-lock.json; CI #54 passed on exact SHA 6e19936557f8570dec0b81f6e1dd8bc56c8d892a.
 
 ## Source/API findings
 
@@ -69,18 +69,21 @@ Browser responsibilities:
 4. Surface save errors and retry safely.
 5. Reload by CADAS content ID after save; verify actual readback rather than trusting editor local state.
 
-## HP1 completion blockers
+## HP1 evidence and remaining blockers
 
-HP1 is not PASS until all of the following exist:
-- actual consuming `package.json` and committed `package-lock.json`;
-- exact `11.0.46` direct dependency pins and `overrides.underscore = 1.13.8`;
-- successful clean `npm ci` on Node 22;
-- actual graph npm audit and CycloneDX SBOM;
-- license/advisory review for the actual graph;
-- runtime import/build smoke test for both selected packages;
-- exact-SHA DB-free CI PASS.
+Completed bounded evidence:
+- Exact consuming package.json and package-lock.json pin both direct Lumi packages to 11.0.46 and override underscore to 1.13.8.
+- CI #53 and #54 completed SUCCESS on their exact SHAs; clean dependency install, actual-graph npm audit (0 findings), CycloneDX 1.5 SBOM (107 components), server dynamic import, and Web Components entry resolution succeeded.
+- docs/evidence/hp1 contains audit and SBOM evidence. The old registry/lockfile blocker is resolved.
+- The generated SBOM listed esprima@1.2.5 as UNKNOWN. Its exact upstream tag contains LICENSE.BSD with two-clause BSD terms; see LICENSE-AND-INSTALL-REVIEW.md. Preserve its notice and disclaimer.
+- The committed lockfile has no dependency entries marked hasInstallScript; root package.json has no preinstall/install/postinstall/prepare hooks. CI is being changed to assert these facts and run ordinary npm ci without --ignore-scripts.
 
-The current execution environment could not reach the npm registry to generate a lockfile; a timed-out `npm view` attempt is not dependency evidence. No package installation was performed and no incomplete lockfile was fabricated. Resume lock generation in a network-enabled, controlled GitHub Actions job or approved development environment, then commit the verified lockfile and evidence.
+Remaining blockers:
+- GPL-3.0-or-later obligations for both direct Lumi packages require distribution/combination review. The technical inventory is not a legal opinion.
+- Execute the actual Web Components in a browser with a compatible H5P server. Browser-entry resolution is not browser execution. The upstream README requires a custom H5P server providing editor/player data, save endpoint and H5P core AJAX endpoints; M1-D therefore depends on the minimal CADAS-owned server adapter foundation from HP2.
+- Pin and stage actual H5P library package artifacts and the full editor/runtime dependency closure for the selected content type. Metadata-only references are not installable libraries.
+
+Do not mark HP1 PASS until license/advisory review, ordinary clean install CI, browser execution and adapter integration evidence are complete.
 
 ## Explicit exclusions
 
