@@ -73,3 +73,8 @@ The first Playwright run confirmed the server HTML and static route load, but th
 ## Browser bundle output directory correction (2027-01-02)
 
 The first webpack bundle attempt failed because `output.clean: true` was configured with output path `/tmp`, which caused webpack to scan/clean the shared runner temp root and encounter protected systemd-private directories. The output is now isolated to `/tmp/cadas-h5p-webcomponents/`; cleanup is constrained to that dedicated generated-artifact directory. No runner/system directories are touched.
+
+
+## Browser authoring UI — content-type chooser (2027-01-02)
+
+The browser-loadable Web Components bundle now executes in Chromium and the H5P editor renders its real content-type selector. The first browser attempt timed out because the test waited for `editorloaded` before choosing a content type; for a new `content-id="new"`, Lumi first displays the content-type chooser and only initializes the editor after the author selects a library. The Playwright flow now selects the installed MultiChoice type through the visible Details/Use UI before waiting for editorloaded. This preserves a real Create flow rather than bypassing the selector.

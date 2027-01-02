@@ -100,6 +100,15 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   // Create a new content record in the browser using the real editor component,
   // preloaded with a valid synthetic MultiChoice model as an authoring template.
   await page.goto(server.baseUrl + '/__test/editor?templateId=' + encodeURIComponent(seedId));
+  // A new H5P editor first presents the content-type chooser. Select the
+  // already-installed MultiChoice library through the actual browser UI.
+  const selectorFrame = await findFrameContaining(page, 'Multiple Choice');
+  assert.ok(selectorFrame, 'new editor must show the installed content-type selector');
+  await selectorFrame.getByRole('button', { name: 'Details' }).click();
+  await page.screenshot({ path: path.join(artifactDir, 'content-type-details.png'), fullPage: true });
+  const detailButtons = await selectorFrame.locator('button').allTextContents();
+  console.log('H5P_CONTENT_TYPE_DETAIL_BUTTONS=' + JSON.stringify(detailButtons));
+  await selectorFrame.getByRole('button', { name: /Use|Select|Create|Continue/i }).first().click();
   await page.waitForFunction(() => window.__h5pEvents?.some((event) => event.type === 'editorloaded'), { timeout: 90000 });
   await page.screenshot({ path: path.join(artifactDir, 'editor-loaded.png'), fullPage: true });
   const editorFrame = await findFrameContaining(page, 'Which number is even?');
