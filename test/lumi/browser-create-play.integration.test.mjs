@@ -148,7 +148,7 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   assert.ok(await answerRows.count() >= 2, 'MultiChoice must expose at least two answer rows');
   // H5P can rerender dynamic fields after each edit; resolve each row afresh.
   for (const [index, value] of [[0, '2'], [1, '3']]) {
-    const field = editorFrame.locator('.field-name-text').nth(index).locator('[contenteditable="true"]');
+    const field = editorFrame.locator('.field-name-text').nth(index).locator('.ckeditor[contenteditable="true"]');
     await field.fill(value);
     await expectText(field, value);
   }
