@@ -138,3 +138,8 @@ The next assertion reached the CADAS save endpoint but returned 500 because the 
 ## Paket 3 — H5P main-library identifier contract corrected (2027-01-02)
 
 The official upload action now succeeds, and the real save endpoint is reached. The next integration failure showed that `h5p.json.mainLibrary` contains only the machine name (for example `H5P.MultiChoice`), while Lumi's save API requires the full ubername including major/minor version. The integration test now derives the exact ubername from the matching `preloadedDependencies` entry. No version is guessed or hardcoded. Save/reload/player/range/restart remain OPEN pending the next exact-SHA CI result.
+
+
+## Paket 3 — Save payload aligned to actual .h5p content contract (2027-01-02)
+
+The package's `content/content.json` includes the full H5P library ubername (for this fixture, `H5P.MultiChoice 1.16`). The test now uses that exact value rather than reconstructing it from `h5p.json`. The latest run passed package upload and library installation but the real save callback still returned an internal error; the test-only server now emits the underlying Lumi save exception to CI diagnostics while preserving the generic HTTP error sent to clients. Save acceptance remains OPEN.

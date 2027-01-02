@@ -11,6 +11,24 @@ const runtime = await createLocalLumiRuntime({
   user: { id: 'cadas-synthetic-owner', name: 'CADAS Synthetic Owner', email: 'synthetic@example.invalid' }
 });
 
+// Diagnostic is confined to the test-only child process. It exposes safe
+// Lumi error details to CI without changing the public HTTP error response.
+const originalSave = runtime.editor.saveOrUpdateContentReturnMetaData.bind(runtime.editor);
+runtime.editor.saveOrUpdateContentReturnMetaData = async (...args) => {
+  try {
+    return await originalSave(...args);
+  } catch (error) {
+    console.error('TEST_CONTENT_SAVE_DIAGNOSTIC=' + JSON.stringify({
+      message: error.message,
+      code: error.code,
+      statusCode: error.statusCode,
+      cause: error.cause?.message,
+      stack: error.stack
+    }));
+    throw error;
+  }
+};
+
 // Diagnostic is confined to the test-only child process. It exposes the exact
 // rejected package path to CI logs without weakening the HTTP error response.
 console.log('TEST_LIBRARY_WHITELIST=' + runtime.config.libraryWhitelist);

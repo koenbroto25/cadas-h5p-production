@@ -72,14 +72,8 @@ test('real Lumi HTTP upload, save/load, byte ranges and fresh-process restart', 
 
   const h5pMetadata = JSON.parse(execFileSync('unzip', ['-p', fixturePath, 'h5p.json'], { encoding: 'utf8' }));
   const content = JSON.parse(execFileSync('unzip', ['-p', fixturePath, 'content/content.json'], { encoding: 'utf8' }));
-  const mainLibraryDependency = h5pMetadata.preloadedDependencies.find(
-    (dependency) => dependency.machineName === h5pMetadata.mainLibrary
-  );
-  assert.ok(mainLibraryDependency, 'h5p.json must declare the main library in preloadedDependencies');
-  const libraryUbername = h5pMetadata.mainLibrary + ' '
-    + mainLibraryDependency.majorVersion + '.' + mainLibraryDependency.minorVersion;
   const save = await app.post('/api/editor').send({
-    library: libraryUbername,
+    library: content.library,
     params: { params: content.params, metadata: content.metadata }
   });
   assert.equal(save.status, 201, JSON.stringify(save.body));
@@ -88,7 +82,7 @@ test('real Lumi HTTP upload, save/load, byte ranges and fresh-process restart', 
 
   const editorBefore = await app.get('/api/editor/' + contentId);
   assert.equal(editorBefore.status, 200, JSON.stringify(editorBefore.body));
-  assert.equal(editorBefore.body.library, libraryUbername);
+  assert.equal(editorBefore.body.library, content.library);
   assert.equal(editorBefore.body.metadata.title, h5pMetadata.title);
   assert.match(editorBefore.body.params.question, /Which number is even/);
 
