@@ -47,6 +47,15 @@ async function stopServer(child) {
   });
 }
 
+async function expectText(locator, expected) {
+  await locator.waitFor({ state: 'visible', timeout: 10000 });
+  await locator.evaluate((element, value) => {
+    if ((element.innerText || element.textContent || '').trim() !== value) {
+      throw new Error('Expected field value ' + value);
+    }
+  }, expected);
+}
+
 async function findFrameContaining(page, text) {
   for (const frame of page.frames()) {
     const body = await frame.locator('body').innerText().catch(() => '');
@@ -103,6 +112,10 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   page = await context.newPage();
   const pageErrors = [];
   const failedRequests = [];
+  const h5pAjaxRequests = [];
+  page.on('request', (req) => {
+    if (req.url().includes('/h5p/ajax')) h5pAjaxRequests.push(req.url());
+  });
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('requestfailed', (req) => failedRequests.push({ url: req.url(), error: req.failure()?.errorText }));
   page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text()); });
@@ -110,6 +123,7 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   // Create a new content record in the browser using the real editor component,
   // preloaded with a valid synthetic MultiChoice model as an authoring template.
   await page.goto(server.baseUrl + '/__test/editor?templateId=' + encodeURIComponent(seedId));
+  assert.equal(new URL(page.url()).search, '', 'test routing query must be removed before Lumi initializes');
   // A new H5P editor first presents the content-type chooser. Select the
   // already-installed MultiChoice library through the actual browser UI.
   const selectorFrame = await waitForFrameContaining(page, 'Multiple Choice');
@@ -129,10 +143,25 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   await editorFrame.locator('.h5peditor-form').waitFor({ state: 'visible', timeout: 15000 });
   await editorFrame.locator('input[id^="field-extratitle"]').fill('CADAS Browser E2E');
   await editorFrame.locator('.field-name-question [contenteditable="true"]').fill('Which number is even?');
-  const answerFields = editorFrame.locator('.field-name-text [contenteditable="true"]');
-  await answerFields.nth(0).fill('2');
-  await answerFields.nth(1).fill('3');
-  await editorFrame.locator('.field-name-correct input[type="checkbox"]').first().check();
+  const answerRows = editorFrame.locator('.field-name-text');
+  await answerRows.nth(1).waitFor({ state: 'visible', timeout: 15000 });
+  assert.ok(await answerRows.count() >= 2, 'MultiChoice must expose at least two answer rows');
+  // H5P can rerender dynamic fields after each edit; resolve each row afresh.
+  for (const [index, value] of [[0, '2'], [1, '3']]) {
+    const field = editorFrame.locator('.field-name-text').nth(index).locator('[contenteditable="true"]');
+    await field.fill(value);
+    await expectText(field, value);
+  }
+  const correctBoxes = editorFrame.locator('.field-name-correct input[type="checkbox"]');
+  await correctBoxes.first().check();
+  assert.equal(await correctBoxes.count(), 2, 'exactly two answer correctness controls are expected');
+  assert.equal(await correctBoxes.evaluateAll((boxes) => boxes.filter((box) => box.checked).length), 1,
+    'exactly one MultiChoice answer must be marked correct');
+  assert.deepEqual(
+    await editorFrame.locator('.field-name-text [contenteditable="true"]').allTextContents(),
+    ['2', '3'],
+    'both answer values must be present before Save'
+  );
   await page.screenshot({ path: path.join(artifactDir, 'editor-loaded.png'), fullPage: true });
 
   const createSave = page.waitForResponse((response) =>
@@ -147,6 +176,11 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   const createdId = createSaveBody.contentId;
   assert.ok(typeof createdId === 'string' && createdId.length > 0);
   assert.notEqual(createdId, seedId, 'browser Create must allocate a new content ID');
+  assert.ok(h5pAjaxRequests.length > 0, 'Lumi must make its library AJAX request');
+  assert.equal(h5pAjaxRequests.some((url) => /templateId|contentId/.test(url)), false,
+    'Lumi AJAX requests must not contain page routing parameters');
+  assert.equal(h5pAjaxRequests.some((url) => url.includes('?&')), false,
+    'Lumi AJAX URL must not contain a malformed query separator');
 
   // Open the just-created content in a fresh browser page and save it again.
   await page.goto(server.baseUrl + '/__test/editor?contentId=' + encodeURIComponent(createdId));
