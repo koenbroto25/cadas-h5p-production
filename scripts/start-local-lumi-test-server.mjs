@@ -11,6 +11,30 @@ const runtime = await createLocalLumiRuntime({
   user: { id: 'cadas-synthetic-owner', name: 'CADAS Synthetic Owner', email: 'synthetic@example.invalid' }
 });
 
+// Diagnostic is confined to the test-only child process. It exposes the exact
+// rejected package path to CI logs without weakening the HTTP error response.
+console.log('TEST_LIBRARY_WHITELIST=' + runtime.config.libraryWhitelist);
+const originalUploadPackage = runtime.editor.uploadPackage.bind(runtime.editor);
+runtime.editor.uploadPackage = async (...args) => {
+  try {
+    return await originalUploadPackage(...args);
+  } catch (error) {
+    const details = typeof error.getErrors === 'function'
+      ? error.getErrors().map((item) => ({
+          errorId: item.errorId,
+          replacements: item.replacements,
+          message: item.message
+        }))
+      : [];
+    console.error('TEST_PACKAGE_UPLOAD_DIAGNOSTIC=' + JSON.stringify({
+      message: error.message,
+      libraryWhitelist: runtime.config.libraryWhitelist,
+      details
+    }));
+    throw error;
+  }
+};
+
 // Test-only fixture writer. This process is launched only by the DB-free CI
 // integration test and is not imported by the production application.
 runtime.app.post('/__test/content-file/:contentId', async (req, res) => {
