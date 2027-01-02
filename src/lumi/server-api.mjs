@@ -42,7 +42,15 @@ export function createLumiServerApi({ editor, player, user, language = 'en' }) {
       if (!isRecord(rendered) || !isRecord(content)) {
         throw new Error('Lumi returned an invalid editor model.');
       }
-      return { ...rendered, ...content };
+      // H5PEditor.getContent() returns { h5p, library, params: { metadata, params } }.
+      // The Web Component contract expects metadata and content parameters as
+      // separate top-level fields, not the nested storage response object.
+      return {
+        ...rendered,
+        library: content.library,
+        metadata: content.params.metadata,
+        params: content.params.params
+      };
     },
 
     async loadPlayerModel(contentId) {
