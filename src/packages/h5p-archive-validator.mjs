@@ -192,10 +192,10 @@ export function validateH5pArchive(input, options = {}) {
   catch { fail('h5p.json is not valid JSON'); }
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) fail('h5p.json must be an object');
   if (typeof manifest.title !== 'string' || manifest.title.trim().length === 0) fail('manifest title is required');
-  if (typeof manifest.mainLibrary !== 'string' || !/^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)+$/.test(manifest.mainLibrary)) fail('manifest mainLibrary is invalid');
+  if (typeof manifest.mainLibrary !== 'string' || !/^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*$/.test(manifest.mainLibrary)) fail('manifest mainLibrary is invalid');
   if (!Array.isArray(manifest.preloadedDependencies)) fail('manifest preloadedDependencies must be an array');
   for (const dependency of manifest.preloadedDependencies) {
-    if (!dependency || typeof dependency.machineName !== 'string' || !/^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)+$/.test(dependency.machineName)
+    if (!dependency || typeof dependency.machineName !== 'string' || !/^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*$/.test(dependency.machineName)
       || !Number.isSafeInteger(dependency.majorVersion) || dependency.majorVersion < 1
       || !Number.isSafeInteger(dependency.minorVersion) || dependency.minorVersion < 0) fail('manifest contains an invalid preloaded dependency');
   }
