@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:8a19c1de-e811-47f7-b735-5d91177c71ff",
+  "serialNumber": "urn:uuid:be42b80a-e861-40bb-99fe-7d99a1ce1d0d",
   "version": 1,
   "metadata": {
-    "timestamp": "2027-01-02T14:38:51.571Z",
+    "timestamp": "2027-01-02T14:39:51.142Z",
     "lifecycles": [
       {
         "phase": "build"
