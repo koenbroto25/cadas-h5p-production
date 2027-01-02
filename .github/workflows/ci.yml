@@ -84,7 +84,6 @@ jobs:
   commit-verified-lumi-evidence:
     name: Commit verified lockfile and supply-chain evidence
     needs: lumi-consuming-graph
-    if: github.event_name == 'push' && github.event.head_commit.message == 'ci(hp1): enable verified lockfile commit'
     runs-on: ubuntu-latest
     permissions:
       contents: write
