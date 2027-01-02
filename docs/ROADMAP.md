@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.3
+- Versi: 1.4
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: membangun aplikasi H5P Production dengan Lumi sebagai engine terintegrasi; bukan menyalin demo upstream.
@@ -42,11 +42,13 @@ H5P Production memiliki authoring H5P, content libraries, package validation, pr
 - DB-free CI.
 Fondasi tersebut adalah PoC, bukan aplikasi authoring/runtime/storage produksi.
 
-### Lumi supply-chain candidate
+### Lumi supply-chain candidate dan consuming graph
 - P0 supply-chain audit PASS untuk exact nine-package Lumi **11.0.46** candidate; lihat `LUMI-SUPPLY-CHAIN-AUDIT.md`.
-- Mandatory consuming-app mitigation: `overrides.underscore = "1.13.8"` pada manifest dan committed lockfile; audit/SBOM ulang terhadap graph consuming app aktual.
-- Sembilan package kandidat 11.0.46 dicatat GPL-3.0-or-later; legal review notice/source/redistribution obligations tetap release gate.
-- Audit 11.0.46 tidak otomatis berlaku untuk versi lain.
+- Root `package.json` dan committed `package-lock.json` mem-pin `@lumieducation/h5p-server@11.0.46` serta `@lumieducation/h5p-webcomponents@11.0.46`; `overrides.underscore = "1.13.8"` diterapkan.
+- CI #53 pada SHA `87dd2707f7000f68e78017f3b0a78a515ad5ba58` SUCCESS: clean `npm ci --ignore-scripts`, actual-graph `npm audit` = 0 vulnerability, CycloneDX 1.5 SBOM (107 components), server dynamic import dan Web Components browser-entry resolution smoke checks.
+- Evidence committed: `package-lock.json`, `docs/evidence/hp1/npm-audit.json`, `docs/evidence/hp1/sbom.cdx.json`. CI evidence job kemudian membuat child commit `5beb2adfb2c21fa9ee5667e7d9d97cd13d31379f` untuk refresh timestamp/serial SBOM; itu tidak mengubah roadmap.
+- Dua direct Lumi packages berlisensi GPL-3.0-or-later; SBOM juga mencatat satu komponen UNKNOWN. Legal/redistribution review masih terbuka. `npm ci` menggunakan `--ignore-scripts`; kebutuhan install/build scripts belum dinilai tuntas.
+- Browser entry hanya di-resolve oleh smoke check, belum dieksekusi dalam browser. Audit 11.0.46 tidak otomatis berlaku untuk versi lain.
 
 ### Operator laptop reference-demo trial
 - Upstream: `Lumieducation/H5P-Nodejs-library`, checkout SHA `a68e203b833e92420ed3c9553523039497c35cf3`.
@@ -67,7 +69,7 @@ Fondasi tersebut adalah PoC, bukan aplikasi authoring/runtime/storage produksi.
 | Gate | Scope | Status | Exit criteria |
 |---|---|---|---|
 | HP0 | Validator/storage contracts | PARTIAL PoC PASS | Synthetic CI green; limitations explicit |
-| HP1 | Lumi version + consuming dependency integration | IN PROGRESS — exact lockfile, clean install, zero-vulnerability audit, SBOM and import smoke checks PASS; license review pending | Exact package matrix, provenance/license/runtime review, mandatory override, lockfile, actual graph SBOM/audit, clean CI install |
+| HP1 | Lumi version + consuming dependency integration | IN PROGRESS — pinned graph, clean CI install, zero-vulnerability audit, SBOM and bounded import/resolve smoke checks PASS; license/runtime review pending | Exact package matrix, provenance/license/runtime review, mandatory override, lockfile, actual graph SBOM/audit, clean CI install, browser execution and install-script assessment |
 | HP2 | Lumi adapter + editor/player UI | NOT STARTED | CADAS app embeds editor/player; one activity Create/Edit/Save/Reload/Preview/Play via CADAS route |
 | HP3 | Content-type/library management | NOT STARTED | Minimal pinned library set, dependency closure, metadata, import/export and compatibility tests |
 | HP4 | Package validation/interoperability | PARTIAL PoC | Genuine valid H5P corpus round-trip plus adversarial ZIP tests and actionable errors |
@@ -86,8 +88,9 @@ Fondasi tersebut adalah PoC, bukan aplikasi authoring/runtime/storage produksi.
 4. Apply `overrides.underscore = "1.13.8"` to actual consuming app and committed lockfile.
 5. Run clean install, npm audit, SBOM, license/advisory review, package import/build smoke test and CI against the actual graph.
 6. Record GPL-3.0-or-later legal review requirements.
-**Current blocker:** this execution environment timed out reaching npm registry; no lockfile was fabricated and no package was installed. Use a controlled network-enabled environment to generate and verify the lockfile.
-**Exit:** exact-SHA CI and actual graph security evidence PASS. See [LUMI-INTEGRATION-DECISION.md](LUMI-INTEGRATION-DECISION.md).
+**Verified:** exact lockfile and consuming graph are now committed; CI #53 passed on SHA `87dd2707f7000f68e78017f3b0a78a515ad5ba58`. Audit report records zero vulnerabilities; CycloneDX SBOM and smoke-check evidence are committed. This is bounded technical verification, not full HP1 acceptance.
+**Remaining blockers:** GPL-3.0-or-later and UNKNOWN license review; install/build-script assessment because CI uses `npm ci --ignore-scripts`; actual browser execution of Web Components; adapter/API integration and runtime tests.
+**Exit:** exact-SHA CI plus completed provenance/license/runtime review, browser execution, and adapter integration evidence. See [LUMI-INTEGRATION-DECISION.md](LUMI-INTEGRATION-DECISION.md).
 
 ### HP2 — Minimum real CADAS authoring vertical slice
 Implement CADAS-owned Lumi adapter around documented editor/player/server APIs; local-only server and synthetic identity; authoring route, load/save callbacks, render/player path and error states. Start with one reviewed content type (Multiple Choice is a candidate, subject to library/license/dependency review). Prove Create → Edit → Save → Reload → Preview/Play through CADAS app, not upstream demo.
@@ -135,9 +138,9 @@ Stop if selected Lumi version cannot be reconciled or graph fails provenance/lic
 | Storage adapter contract | PARTIAL PoC PASS | Real editor content persistence and restart test |
 | Lumi 11.0.46 provenance candidate | P0 PASS | Apply override and audit actual consuming graph |
 | Lumi consuming package selection | PROVISIONAL | `h5p-server` + `h5p-webcomponents` 11.0.46; see integration decision |
-| Consuming lockfile / actual graph audit | BLOCKED | npm registry access required; no lockfile fabricated |
+| Consuming lockfile / actual graph audit | PASS (bounded CI evidence) | Lockfile pinned; clean install; zero-vulnerability audit; SBOM committed; see `docs/evidence/hp1/` |
 | Laptop upstream Lumi demo | PASS | Retain reference evidence; do not copy node_modules |
-| CADAS Lumi consuming app | HP1 IN PROGRESS / LOCKFILE BLOCKED | Generate lockfile in controlled network-enabled environment |
+| CADAS Lumi consuming app | HP1 IN PROGRESS | Finish license/install-script/browser review, then implement CADAS adapter |
 | CADAS editor/player | NOT STARTED | HP2 |
 | Library/content-type management | NOT STARTED | HP3 |
 | Durable storage | NOT STARTED | HP5; provider decision later |
@@ -146,6 +149,12 @@ Stop if selected Lumi version cannot be reconciled or graph fails provenance/lic
 | Production release | NO-GO | HP8 |
 
 ## 9. Change log
+
+### 1.4 — 2027-01-02
+- Reconciles roadmap with committed Lumi consuming dependency evidence; removes the obsolete registry/lockfile blocker.
+- Records exact direct package pins (`h5p-server` and `h5p-webcomponents` 11.0.46), `underscore@1.13.8` override, clean CI install, zero-vulnerability actual-graph audit, CycloneDX 1.5 SBOM and bounded smoke checks.
+- Records CI #53 SUCCESS on exact SHA `87dd2707f7000f68e78017f3b0a78a515ad5ba58`; evidence files are committed under `docs/evidence/hp1/`.
+- Keeps HP1 IN PROGRESS: GPL/UNKNOWN license review, install-script assessment, browser execution and CADAS adapter integration remain open. No HP2 PASS is claimed.
 
 ### 1.2 — 2027-01-02
 - Verifikasi ulang commit `0e36842e9cdc7140dd2df7970629f342c3affcf9` sebagai HEAD branch `main`.
