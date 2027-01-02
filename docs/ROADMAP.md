@@ -110,6 +110,49 @@ Bagian ini adalah pembaruan status berjalan setelah pekerjaan WS-C/WS-F pada ses
 - Belum meminta genuine Lumi exports.
 - Tidak ada klaim browser E2E, restart persistence, isolation security, atau production readiness pada sesi ini.
 
+
+## 2C. Status eksekusi dan keputusan urutan — 2027-01-02 (v1.27)
+
+Bagian ini adalah status otoritatif terbaru. Bagian 2A/2B dan tabel historis di bawah dipertahankan sebagai audit trail; jika berbeda, bagian 2C yang berlaku.
+
+### Baseline repository dan CI yang diverifikasi
+- Repository tetap memakai branch `main`; default branch GitHub adalah `main`.
+- HEAD sebelum pembaruan ini: `c2c712c3f8b52906bf5246dc888a9b90e44fdc86` (commit evidence-child setelah engineering/roadmap commit `fa9ea17cc590e5c280261b34e0ec4214c8150b69`).
+- CI #119 / run `53312048738` untuk commit `fa9ea17cc590e5c280261b34e0ec4214c8150b69`: **SUCCESS**. CI #118 / run `53311929537` untuk `d2ffb9fb83095de946a6f60ba47290a4c200cc64`: **SUCCESS**. CI #114–#117 juga SUCCESS pada exact SHA masing-masing seperti tercatat pada bagian 2B.
+- Status ini hanya menerima bukti test/check yang dijalankan CI. Tidak ada bukti Browser Create → Play, content restart, isolated origin, atau HP8.
+- Pemeriksaan source tree `main` menemukan source runtime/test/docs, tetapi **tidak menemukan Core/Editor asset bundle maupun file `.h5p` fixture**. WS-D fixture tercatat sebagai artifact workflow/evidence, bukan asset yang tersedia otomatis pada filesystem server runtime.
+
+### Status penerimaan tegas
+| Target | Status sekarang | Bukti yang ada | Gerbang tersisa |
+|---|---|---|---|
+| WS-B — Core/Editor assets | **OPEN / BLOCKER** | Lumi 11.0.46 source + editor/player asset-list contracts dipetakan; Core API 1.28 target tercatat | Immutable compatible Core + Editor PHP library refs/archives, provenance, hashes, license/notices, populated local asset dirs dan browser loading |
+| WS-C — Real HTTP integration | **PARTIAL** | Real Lumi 11.0.46 editor/player objects, local filesystem runtime, official AJAX router, editor/player model endpoints, save bridge, multipart middleware contract test | Install validated WS-D library into the actual runtime; successful HTTP create/save/existing-load/player; official AJAX upload action; content/library/temp-file streaming and Range; auth/negative coverage |
+| WS-E — Browser Create → Play | **NOT STARTED / BLOCKED BY WS-B + WS-C** | Web Component contract and synthetic package evidence available separately | Real browser with non-empty Core/Editor assets and installed library; Create → Edit → Save → Reload → Preview → Play; lifecycle/events/answer feedback/xAPI/score |
+| WS-E — Restart persistence | **NOT ACCEPTED** | Local filesystem composition exists | Save through H5P HTTP path, close process, start new process on same root, reload editor/player and compare content ID, metadata, params, library and checksum |
+| WS-F — Workflow | **DESIGN ONLY** | State lifecycle, invariants, conceptual API and acceptance tests in `docs/workstreams/WS-F-WORKFLOW-ISOLATION.md` | Implement pure state machine + local persistence/audit/idempotency/concurrency tests; do not connect Production DB |
+| WS-F — Isolation / HP7 | **BLOCKED / DESIGN ONLY** | Threat boundary and security checklist documented | Approved separate registrable origin and explicit provisioning approval; cookie/CSP/iframe/grant/revocation/replay/abuse tests. Keep delivery fail-closed |
+| HP8 — Final acceptance | **NOT STARTED** | Acceptance ledger exists | Every technical, browser, restart, workflow, security, legal, operations and explicit release approval item |
+
+### Maraton berikutnya — instruksi eksekusi
+Urutan acceptance milik Owner tidak berubah. Research dan test-design berjalan paralel; repository writes tetap serial pada `main`.
+
+1. **WS-B asset acquisition + WS-A license review (parallel, local/research only).** Resolve exact immutable Core API 1.28 and H5P Editor PHP library source versions compatible with Lumi 11.0.46; fetch official archives; validate required paths against Lumi `playerAssetList.json`/`editorAssetList.json`; record archive URL/ref, commit/tag, bytes, SHA-256, license and notices. Reject a candidate if API compatibility or license provenance is uncertain. Do not copy assets from a demo, CDN, mutable branch, or unverified package.
+2. **WS-C real content flow (parallel with step 1, but no false pass).** Retrieve WS-D fixture artifact `18469479502` from run `53308135110`; verify artifact ZIP SHA-256 `f8bb7a80d4872e759b481051c5f619057b03e23864f8b715ce516ff627b74d87`, then verify extracted fixture SHA-256 `60f60e6ba624afd59e693a11e01a5f50ed5ce6d01c94f865f0731dc924862d37`. Feed its verified library archives into a temporary test-only runtime library directory through the official local install flow. Test actual HTTP create/save/reload/player, not direct mocked API calls. Then test actual H5P AJAX upload, library/content/temp-file GET, Range behavior, safe missing-file handling, permission denial and upload limits. Keep fixture and content synthetic.
+3. **WS-E Browser Create → Play (after 1 and 2 pass).** Add a deterministic local browser harness and pinned Playwright/Chromium setup only after assets are populated. Assert editor/player custom elements load, editorloaded → save → saved, persisted content reload, Preview and rendered MultiChoice, answer feedback, initialized/xAPI/score. Capture browser console/network errors and screenshots/traces as CI artifacts. No acceptance from DOM shell visibility alone.
+4. **WS-E Restart persistence (immediately after browser save/load).** Run server process A, create/save content using HTTP/browser; stop A; run process B with the same temporary data root; open editor and player endpoints; compare ID, metadata, params, library version and package/content hashes. Add negative tests for missing/corrupt file and stale/conflicting write.
+5. **WS-F Workflow (can progress in parallel as local-only pure logic).** Implement explicit transition function/table, actor policy supplied by server, optimistic revision, immutable version checksum, idempotency key and append-only audit event. Test all allowed/denied transitions, stale revision, duplicate key, actor spoofing, self-approval policy and withdrawal. Persist only in temporary local test storage; do not use Neon/Production DB.
+6. **WS-F Isolation / HP7 (design and test planning parallel; provisioning waits).** Derive CSP and iframe requirements from the exact pinned assets. Build a local adversarial test matrix for cookie non-forwarding, origin checks, grant audience/version/expiry/replay/revocation, IDOR and abuse. No production origin, DNS, TLS, cloud storage or deployment before explicit approval.
+7. **HP8 Final acceptance.** Run the full exact-SHA CI matrix only after WS-B/C/E/F evidence is attached. Close GPL/third-party notices with Owner/counsel decision; add performance/resource, recovery/restore, retention, accessibility and operator runbook evidence. Require explicit release approval. HP8 remains NOT STARTED until then.
+
+### Guardrails dan process corrections
+- Keep all changes on `main`; no feature branch. Commit engineering changes serially: one commit, wait for all exact-SHA CI jobs to reach terminal state, inspect failures/logs, then continue.
+- The CI evidence child commit is metadata/evidence automation; it does not count as a second engineering workstream and must not be used as acceptance proof for a later SHA that was not tested.
+- Do not run simultaneous writes to the same file. Roadmap update follows each completed package, and final roadmap update records exact commits, workflow run IDs, conclusions, blockers and next actions.
+- Do not change CI workflow automation in this pass unless a concrete defect is proven; review the existing evidence-commit behavior separately before altering it.
+- No Production DB reads/writes/schema/RLS/migrations, no Vercel deploy, no DNS/domain/TLS changes, no cloud/object storage/worker provisioning, no paid activation or secret changes without explicit Owner approval.
+- Do not request genuine Lumi exports yet. Do not claim browser execution, restart persistence, workflow/isolation security, or production readiness without the corresponding reproducible evidence.
+
+
 ## 3. Baseline dan CI
 - Direct dependencies: `@lumieducation/h5p-server@11.0.46`, `@lumieducation/h5p-webcomponents@11.0.46`; override `underscore@1.13.8`.
 - CI #67: SUCCESS, run `53281413495`; ketiga job selesai SUCCESS. Evidence child commit terbaru: `c4f29a1218af09c6026db3aad33df7c924bedeb6`.
