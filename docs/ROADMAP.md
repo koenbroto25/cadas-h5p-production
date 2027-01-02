@@ -222,7 +222,7 @@ CI history for this implementation slice:
 - CI #73 on `56c5b6ef61cabf1d59a2f05ac5f452036d74ae51`: SUCCESS after adding `npm ci` to the repository test job.
 - CI #74 on `87611d2c95e7a44b31ab12501ada253badb2f7e2`: SUCCESS; syntax and repository tests pass, and dependency graph/SBOM job passes.
 
-## 11. Current execution update — 2027-01-02 (v1.20)
+## 11. Current execution update — 2027-01-02 (v1.21)
 
 ### Paket 1 — Runtime factory Lumi
 
@@ -251,6 +251,25 @@ CI history for this implementation slice:
 1. **Paket 1 ditutup — PASS** berdasarkan CI #86 dan real-object construction test.
 2. Lanjut Paket 2: HTTP integration terhadap objek Lumi nyata untuk create/load/save/reload/player/AJAX, permission denials dan malformed/missing files.
 3. Paket 3 (library archive closure) dan Paket 4 (Core/Editor assets) tetap workstream terpisah dan menjadi prasyarat browser E2E.
+
+## 11B. Paket 2 — Real Lumi HTTP integration and callback contract (2027-01-02)
+
+### Implementasi dan evidence
+- Added `test/lumi/local-runtime-http.integration.test.mjs` and executed the local HTTP app composed by `createLocalLumiRuntime()` with real Lumi editor/player instances and official `h5pAjaxExpressRouter`.
+- Real-runtime HTTP tests cover new editor model response, safe not-found behavior for unknown content IDs, malformed save request rejection, official router mount probe, and ignoring browser-supplied identity headers.
+- Corrected `src/lumi/server-api.mjs`: Lumi `H5PEditor.getContent()` returns `{ h5p, library, params: { metadata, params } }`; the Web Component requires `library`, `metadata`, and content `params` as top-level fields. The bridge now flattens this exact contract.
+- Added `test/lumi/server-api.test.mjs` covering existing editor model shape, new editor model behavior, and save callback payload forwarding including library string and nested params.
+- CI #89 SUCCESS on `5c7a761d1ece631c9692ce445fb816a6edcd915c` (run `53290433473`): real Lumi runtime HTTP integration tests, baseline tests, and consuming graph/supply-chain job passed.
+- CI #91 SUCCESS on `f030c7de68e04351a4de686abefdca888a8c2180` (run `53291941966`): server API contract tests, syntax/baseline suite, consuming graph audit/SBOM/import smoke test, and evidence commit job passed. Workflow evidence child HEAD: `04b076e5c1c46173cae761be050f72d4ba750427`.
+
+### Paket 2 assessment
+**PARTIAL PASS — HTTP boundary and Lumi callback/model contract tests pass.** This is not full Paket 2 acceptance. The current real-runtime test uses empty asset directories and no valid H5P library fixture. Therefore it does not prove successful H5P content save, reload from storage, player rendering of an activity, real content/temp-file byte-range delivery, or complete browser AJAX workflows. Those remain blocked by WS-D distributable library closure and WS-B Core/Editor asset closure. No real Lumi export was requested or used.
+
+### Remaining Paket 2 acceptance
+1. Use the verified synthetic MultiChoice library closure and valid package fixture from WS-D to exercise actual save and reload.
+2. Use complete pinned Core/Editor assets from WS-B to validate actual AJAX library/content/temp-file routes and browser loading.
+3. Test real player model and activity execution, plus permission denials and missing file/range behavior against populated storage.
+4. Run browser Create → Save → Reload → Preview/Play and fresh-process persistence only after the two asset prerequisites pass.
 
 ## 11A. Historical snapshot — v1.17
 
@@ -281,6 +300,11 @@ The latest implementation commits are:
 7. **Update roadmap and CI evidence:** only mark each gate PASS when its exact acceptance suite succeeds on exact SHA. Keep production deployment blocked pending isolation and legal review.
 
 ### Change log
+### 1.21 — 2027-01-02
+- Added real Lumi runtime HTTP integration tests in CI #89 (run `53290433473`) and corrected the existing editor model response shape to match the pinned Lumi Web Component contract.
+- Added server API contract tests for new/existing editor models and save payload forwarding; CI #91 (run `53291941966`) SUCCESS on exact SHA `f030c7de68e04351a4de686abefdca888a8c2180`.
+- Paket 2 remains PARTIAL PASS: HTTP and callback contract tests pass, but actual H5P save/reload/player/AJAX file flows remain open pending WS-D library archives and WS-B Core/Editor assets.
+
 ### 1.20 — 2027-01-02
 - Menutup Paket 1 sebagai PASS setelah real-object runtime construction test lulus pada CI #86, exact SHA `9276c3a8414b8b0acc47bdab15ead90b151b0aee` (run `53289083779`).
 - Test memanggil `createLocalLumiRuntime()` dengan direktori asset fixture lokal dan temporary data root; memverifikasi real Lumi editor methods, `H5PPlayer` instance, empat direktori filesystem, local-only config, API bridge dan HTTP app.
