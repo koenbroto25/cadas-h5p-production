@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:2613196a-0d8b-4d20-9e31-e90a56f9ce9e",
+  "serialNumber": "urn:uuid:656fd793-ea6b-4e16-b467-f2aec6d316ec",
   "version": 1,
   "metadata": {
-    "timestamp": "2027-01-02T14:36:32.775Z",
+    "timestamp": "2027-01-02T14:37:27.150Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -1402,6 +1402,46 @@
           "license": {
             "id": "MIT"
           }
+        }
+      ]
+    },
+    {
+      "bom-ref": "busboy@1.6.0",
+      "type": "library",
+      "name": "busboy",
+      "version": "1.6.0",
+      "scope": "required",
+      "author": "Brian White",
+      "description": "A streaming parser for HTML form data for node.js",
+      "purl": "pkg:npm/busboy@1.6.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/busboy"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/busboy/-/busboy-1.6.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+ssh://git@github.com/mscdex/busboy.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/mscdex/busboy#readme"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/mscdex/busboy/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f121506e0ff4850f71cb750d4c1d18127b0d05b59f85fed1b67ce92fb4e40624c145fad0f45c5c9f3ed526c95e269ca9eab54bbd78ae391aa39478b9abe3d8b8"
         }
       ]
     },
@@ -3314,6 +3354,53 @@
         {
           "alg": "SHA-512",
           "content": "8484b889d5966a2ebd35ecc8751b76c455687da1788fee8834ea4995538b0cef335c6a54544573218935d94522d89ce313358bdc8380c5c4ee6e0cfd3e8d325f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "express-fileupload@1.6.0",
+      "type": "library",
+      "name": "express-fileupload",
+      "version": "1.6.0",
+      "scope": "required",
+      "author": "Richard Girges",
+      "description": "Simple express file upload middleware that wraps around Busboy",
+      "purl": "pkg:npm/express-fileupload@1.6.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/express-fileupload"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/express-fileupload/-/express-fileupload-1.6.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/richardgirges/express-fileupload.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/richardgirges/express-fileupload#readme"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/richardgirges/express-fileupload/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8c854fecf07eb8d2ebb2095050ace52bc3e3c469333f2de1d241f45caa68c509e84f9b0f3671ef7d69cc3242e83f7e8b252e58f0d92476f9006109c6081ead75"
         }
       ],
       "licenses": [
@@ -7413,6 +7500,46 @@
       ]
     },
     {
+      "bom-ref": "streamsearch@1.1.0",
+      "type": "library",
+      "name": "streamsearch",
+      "version": "1.1.0",
+      "scope": "required",
+      "author": "Brian White",
+      "description": "Streaming Boyer-Moore-Horspool searching for node.js",
+      "purl": "pkg:npm/streamsearch@1.1.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/streamsearch"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/streamsearch/-/streamsearch-1.1.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+ssh://git@github.com/mscdex/streamsearch.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/mscdex/streamsearch#readme"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/mscdex/streamsearch/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "31c739c077a1a7d697cf56b1e9b654c98e5a7e0f6edabbf972a408de646b624182f2b5b684cd368d6bb08ed2fef8b4b9aa29d2ca18f641f2f236cb9cf95b04c6"
+        }
+      ]
+    },
+    {
       "bom-ref": "superagent@10.4.2",
       "type": "library",
       "name": "superagent",
@@ -8039,6 +8166,7 @@
         "@lumieducation/h5p-webcomponents@11.0.46",
         "@lumieducation/h5p-express@11.0.46",
         "express@5.2.1",
+        "express-fileupload@1.6.0",
         "supertest@7.3.2"
       ]
     },
@@ -8234,6 +8362,12 @@
     {
       "ref": "buffer-crc32@1.0.0",
       "dependsOn": []
+    },
+    {
+      "ref": "busboy@1.6.0",
+      "dependsOn": [
+        "streamsearch@1.1.0"
+      ]
     },
     {
       "ref": "bytes@3.1.2",
@@ -8479,6 +8613,12 @@
         "statuses@2.0.2",
         "type-is@2.1.0",
         "vary@1.1.2"
+      ]
+    },
+    {
+      "ref": "express-fileupload@1.6.0",
+      "dependsOn": [
+        "busboy@1.6.0"
       ]
     },
     {
@@ -8986,6 +9126,10 @@
     },
     {
       "ref": "statuses@2.0.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "streamsearch@1.1.0",
       "dependsOn": []
     },
     {
