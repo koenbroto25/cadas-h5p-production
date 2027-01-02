@@ -1,249 +1,159 @@
 # CADAS H5P Production — Master Development Roadmap
 
-**Dokumen acuan utama untuk seluruh development, acceptance, status, dan release repository ini.**
+**Dokumen otoritatif untuk seluruh engineering, acceptance, status, dan release.**
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.7
+- Versi: 1.8
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
-- Fokus: membangun aplikasi H5P Production dengan Lumi sebagai engine terintegrasi; bukan menyalin demo upstream.
+- Fokus: membangun authoring H5P CADAS dengan Lumi 11.0.46 sebagai engine terintegrasi, bukan menyalin demo upstream.
 
-## 1. Tujuan dan batas kepemilikan
+## 1. Kepemilikan dan batas sistem
 
-H5P Production memiliki authoring H5P, content libraries, package validation, preview, immutable content versions, dan publishing artifacts.
-
-- LES CADAS LMS tetap pemilik identitas, role, kelas, enrollment, assignment, grade policy, dan progres siswa.
-- CADAS Material tetap tempat pengembangan/pematangan pedagogis materi sebelum masuk produksi H5P.
+- H5P Production memiliki authoring H5P, content libraries, package validation, preview, immutable versions, dan publishing artifacts.
+- LES CADAS LMS tetap pemilik identitas, roles, kelas, enrollment, assignment, grade policy, dan progres siswa.
+- CADAS Material tetap tempat authoring/pematangan pedagogis materi.
 - H5P Production bukan LMS dan bukan authoring pedagogis utama.
-- Integrasi operasional ke LMS/CADAS Material ditunda sampai H5P Production memiliki vertical slice lokal yang berfungsi.
+- Integrasi LMS dan material dilakukan setelah vertical slice lokal berfungsi.
 
-## 2. Aturan eksekusi
+## 2. Aturan eksekusi yang tidak berubah
 
-1. Hanya branch `main`; tidak membuat branch feature/development/staging/preview/backup/sementara.
-2. Commit langsung ke `main`; serialisasikan perubahan dan tunggu CI terminal pada exact SHA sebelum commit berikutnya.
-3. Dokumen ini adalah roadmap otoritatif H5P Production. `ARCHITECTURE.md`, `POC-EVIDENCE.md`, `INTEGRATION-CONTRACT.md`, `SECURITY-THREAT-MODEL.md`, `LOCAL-TRIAL.md`, dan `LUMI-SUPPLY-CHAIN-AUDIT.md` adalah referensi teknis/evidence subordinat, bukan roadmap tandingan.
-4. LMS master roadmap boleh mencatat ringkasan lintas proyek dan dependency H5P; detail status/prioritas engineering H5P berada di dokumen ini.
-5. Tidak ada Neon Production query/write/migration/seed/schema change tanpa review dan persetujuan eksplisit. Tidak membuat database/Neon branch baru.
-6. Tidak ada Vercel deployment, domain/DNS/TLS change, cloud/object-storage/worker provisioning, paid activation, atau secret/credential creation/change tanpa persetujuan eksplisit.
-7. CI DB-free: tanpa PostgreSQL service/container, DATABASE_URL, migration, seed atau Production DB write.
-8. Imported H5P packages, libraries, HTML, JavaScript dan media adalah untrusted.
-9. Active H5P tidak boleh berjalan pada authenticated LES CADAS origin. Publishing/learner delivery fail-closed sampai isolated-origin security gate lulus.
-10. Jangan meminta genuine Lumi Desktop exports sebelum Tutor dashboard/workflow dapat diakses dan disetujui. Gunakan synthetic fixtures sampai saat itu.
-11. Jangan menyalin upstream node_modules atau demo configuration ke CADAS.
-12. Tidak ada PASS tanpa bukti yang sesuai dan exact-SHA CI bila code berubah.
+1. Hanya branch `main`; tidak membuat branch lain.
+2. Commit serial langsung ke `main`; tunggu CI terminal pada exact SHA sebelum commit berikutnya.
+3. Roadmap ini adalah satu-satunya roadmap engineering H5P. Dokumen lain adalah evidence/technical references subordinat.
+4. Tidak ada Neon Production query/write/migration/seed/schema change tanpa persetujuan eksplisit.
+5. Tidak ada Vercel deployment, domain/DNS/TLS changes, cloud/object-storage/worker provisioning, paid activation, atau secret/credential changes tanpa persetujuan eksplisit.
+6. CI tetap DB-free.
+7. Imported H5P packages, libraries, HTML, JavaScript dan media dianggap untrusted.
+8. Active H5P tidak boleh berjalan pada authenticated LES CADAS origin. Learner delivery tetap fail-closed sampai isolated-origin gate lulus.
+9. Jangan meminta genuine Lumi exports sebelum Tutor dashboard/workflow siap dan disetujui. Gunakan synthetic fixtures.
+10. Jangan menyalin upstream node_modules atau demo configuration.
+11. Tidak ada PASS tanpa bukti sesuai dan CI exact-SHA bila code berubah.
 
-## 3. Baseline dan catatan uji laptop (2027-01-02)
+## 3. Baseline terverifikasi
 
-### Fondasi repository yang sudah tersedia
-- Defensive H5P ZIP/archive validator dan synthetic adversarial fixtures.
-- Immutable content-version metadata contract.
-- Provider-neutral storage adapter contract dan local adapter test-only.
-- DB-free CI.
-Fondasi tersebut adalah PoC, bukan aplikasi authoring/runtime/storage produksi.
+### Lumi consuming graph
+- Direct packages dipin ke `@lumieducation/h5p-server@11.0.46` dan `@lumieducation/h5p-webcomponents@11.0.46`; `underscore@1.13.8` override diterapkan.
+- CI #60 run `53272783847` SUCCESS pada SHA `8b05dd068cf1ead637f32797e1a18c8b115a571b`: baseline/unit tests, normal clean npm ci, audit, SBOM, import/browser-entry smoke checks, dan evidence commit job.
+- CI evidence job memperbarui lockfile/audit/SBOM ke child commit `2c0d075ecd0895a4232c02463a6f9d4d0b6bef74`. Commit tersebut adalah HEAD `main` saat roadmap v1.8 disiapkan. Ia bukan bukti runtime browser.
+- Actual graph audit evidence melaporkan nol vulnerability. SBOM CycloneDX 1.5 memuat 107 komponen.
+- Tidak ada dependency lock entry dengan `hasInstallScript=true`; root manifest tidak memiliki install lifecycle hooks. CI menjalankan npm ci normal.
+- Dua direct Lumi packages GPL-3.0-or-later. Legal distribution/combination review masih OPEN. Ini bukan legal opinion atau clearance.
+- Generated SBOM tetap disimpan apa adanya. `esprima@1.2.5` UNKNOWN ditelusuri ke exact upstream tag dan direview manual sebagai BSD-2-Clause; detail ada pada license review.
 
-### Lumi supply-chain candidate dan consuming graph
-- P0 supply-chain audit PASS untuk exact nine-package Lumi **11.0.46** candidate; lihat `LUMI-SUPPLY-CHAIN-AUDIT.md`.
-- Root `package.json` dan committed `package-lock.json` mem-pin `@lumieducation/h5p-server@11.0.46` serta `@lumieducation/h5p-webcomponents@11.0.46`; `overrides.underscore = "1.13.8"` diterapkan.
-- CI #56 pada SHA `ec921c7c68016b74bf229d18d565e27758d10def` SUCCESS: clean `npm ci` normal, actual-graph `npm audit` = 0 vulnerability, CycloneDX 1.5 SBOM (107 components), server dynamic import dan Web Components browser-entry resolution smoke checks.
-- CI #59 pada SHA `a121c2ba70cfcd8ff31d577599d8ea0677badc2a` SUCCESS: baseline/unit tests dan consuming graph checks termasuk normal clean install, audit, SBOM dan Lumi import/resolve smoke tests. CI evidence job membuat child commit `88e564ebdd33a754b91b0911a8ce0a9fb7597a20` untuk refresh evidence.
-- Evidence committed: `package-lock.json`, `docs/evidence/hp1/npm-audit.json`, `docs/evidence/hp1/sbom.cdx.json`. CI evidence job kemudian membuat child commit `5beb2adfb2c21fa9ee5667e7d9d97cd13d31379f` untuk refresh timestamp/serial SBOM; itu tidak mengubah roadmap.
-- Dua direct Lumi packages berlisensi GPL-3.0-or-later; implikasi distribusi/combined-work masih memerlukan keputusan legal. `esprima@1.2.5` yang tercatat UNKNOWN telah ditelusuri ke `LICENSE.BSD` pada exact upstream tag 1.2.5 dan dicatat sebagai BSD-2-Clause dalam review manual. SBOM asli tidak diubah.
-- Browser entry hanya di-resolve oleh smoke check, belum dieksekusi dalam browser. Audit 11.0.46 tidak otomatis berlaku untuk versi lain.
+### Lumi browser bridge
+- `src/lumi/webcomponent-adapter.mjs` menyediakan callback bridge untuk editor/player load dan save, content ID validation, authorization hook, dan mounting.
+- Unit/contract tests lulus pada CI #59 dan #60.
+- Bridge bukan HTTP server, H5P AJAX endpoints, authentication/authorization implementation, Core/Editor assets, persistent storage, atau browser execution.
+- Official Lumi 11.0.46 README menyatakan Web Components memerlukan custom H5P server untuk editor/player data, save endpoint, dan seluruh H5P Core AJAX endpoints. H5P server sendiri bukan standalone application; implementation harus expose HTTP endpoints, persist data, dan menjalankan maintenance functions.
 
-### Operator laptop reference-demo trial
-- Upstream: `Lumieducation/H5P-Nodejs-library`, checkout SHA `a68e203b833e92420ed3c9553523039497c35cf3`.
-- Lokasi terpisah: `D:\cadas-h5p-lumi-trial`; Windows PowerShell 5.1.
-- Node.js `v22.24.0`, npm `10.9.9`, Git Bash tersedia.
-- `npm install` PASS: 1.597 packages ditambahkan; audit 1.611 packages melaporkan 91 findings (3 low, 29 moderate, 37 high, 22 critical).
-- `npm run setup` selesai; workspace build dan download core/editor/example content berhasil menurut output terminal.
-- H5P NodeJS Demo berjalan di `http://localhost:8080`; Multiple Choice dipasang; item dibuat, diedit, disimpan, dibuka kembali setelah browser refresh, dimainkan dengan feedback/skor, dan diekspor sebagai `.h5p`.
-- Workspace upstream yang terlihat menggunakan versi **11.0.47**, bukan kandidat 11.0.46 yang telah diaudit.
-- Browser refresh/readback PASS; stop/start server lalu readback belum diuji.
-- Bukti ini hanya membuktikan feasibility upstream demo lokal. Tidak membuktikan CADAS integration, process-restart persistence, security isolation atau production readiness.
-- 91 findings berasal dari graph demo upstream; jangan mengatribusikannya ke CADAS consuming graph tanpa audit. Jangan jalankan `npm audit fix --force`.
-
-**Disposition:** upstream Lumi demo lokal PASS; Lumi 11.0.46 consuming graph pinned, normal clean install/audit/SBOM checks PASS; CADAS-owned Lumi callback bridge + unit tests PASS; real H5P server/AJAX/core assets/library archives/browser editor-player E2E NOT YET PROVEN; Production release NO-GO.
+### Laptop upstream reference demo
+- Upstream checkout SHA `a68e203b833e92420ed3c9553523039497c35cf3`; laptop demo berjalan dengan workspace 11.0.47.
+- Multiple Choice create/edit/save/browser refresh/reload/preview/play/export berhasil di demo upstream.
+- Install upstream demo menemukan 91 audit findings pada graph demo. Jangan atribusikan ke CADAS consuming graph.
+- Tidak membuktikan CADAS integration, restart persistence, isolation/security, atau production readiness.
 
 ## 4. Development gates
 
 | Gate | Scope | Status | Exit criteria |
 |---|---|---|---|
 | HP0 | Validator/storage contracts | PARTIAL PoC PASS | Synthetic CI green; limitations explicit |
-| HP1 | Lumi version + consuming dependency integration | IN PROGRESS — pinned graph, normal clean CI install, zero-vulnerability audit, SBOM, install-hook assessment, license inventory, callback bridge and unit tests PASS; legal distribution and real browser runtime open | Exact package matrix/provenance, legal distribution review, pinned library/core/editor assets, server endpoints, real browser editor/player E2E and callback persistence proof |
-| HP2 | Lumi adapter + editor/player UI | NOT STARTED | CADAS app embeds editor/player; one activity Create/Edit/Save/Reload/Preview/Play via CADAS route |
-| HP3 | Content-type/library management | NOT STARTED | Minimal pinned library set, dependency closure, metadata, import/export and compatibility tests |
-| HP4 | Package validation/interoperability | PARTIAL PoC | Genuine valid H5P corpus round-trip plus adversarial ZIP tests and actionable errors |
-| HP5 | Persistence + immutable versions | PARTIAL PoC | Editor-created content via adapter; process restart/readback; SHA-256; atomic immutable create/conflict tests |
-| HP6 | Authoring + approval lifecycle | NOT STARTED | Draft/list/edit/preview/validate/approve/publish/withdraw, version history and server-side authorization |
-| HP7 | Security isolation/delivery | BLOCKED | Separate registrable origin, TLS, CSP, cookie separation, short-lived grants, replay/origin tests |
-| HP8 | Production acceptance/release | NOT STARTED | Exact-SHA CI, browser E2E, package corpus, security, license/advisory, performance, recovery and operational evidence |
-| Later | Batch/AI authoring | DEFERRED | Only after one activity passes HP1–HP8; output draft-only and human-reviewed |
+| HP1 | Lumi package/runtime integration | IN PROGRESS | Dependency/license review, pinned Core/Editor assets, server routes, browser execution and callback proof |
+| HP2 | CADAS server adapter/editor-player | IN PROGRESS — contract discovery only | Local CADAS-owned HTTP adapter; editor/player model, save, AJAX routes and browser E2E |
+| HP3 | Library/content-type management | PARTIAL RESEARCH | Immutable archive + dependency closure + metadata/license/hash |
+| HP4 | Package interoperability | PARTIAL PoC | Genuine valid package round-trip and adversarial archive tests |
+| HP5 | Persistence/immutable versions | PARTIAL PoC | Editor save/load, fresh-process restart readback, checksum and conflict tests |
+| HP6 | Authoring workflow | NOT STARTED | Draft/validate/review/approve/publish/withdraw, audit trail and authorization |
+| HP7 | Security isolation/delivery | BLOCKED | Separate registrable origin, TLS, CSP, cookie separation, short-lived grants and replay/origin tests |
+| HP8 | Production acceptance | NOT STARTED | Browser E2E, package corpus, security, license, performance, recovery, accessibility and runbook |
+| Later | Batch/AI authoring | DEFERRED | Only after one activity passes HP1–HP8; draft-only and human-reviewed |
 
-## 5. Immediate critical path
+## 5. Revised parallel execution plan
 
-### HP1 — Select and pin Lumi consuming dependency graph
-1. Reconcile audited 11.0.46 candidate with the 11.0.47 laptop observation.
-2. Provisionally select exact 11.0.46 direct runtime packages `@lumieducation/h5p-server` and `@lumieducation/h5p-webcomponents`; defer React wrapper, Express adapter, Mongo/S3, Redis, HTML exporter, SVG sanitizer and ClamAV pending demonstrated need/API review.
-3. Implement CADAS-owned HTTP/storage adapter; upstream `h5p-server` is not a standalone server and Web Components require custom server endpoints.
-4. Apply `overrides.underscore = "1.13.8"` to actual consuming app and committed lockfile.
-5. Run clean install, npm audit, SBOM, license/advisory review, package import/build smoke test and CI against the actual graph.
-6. Record GPL-3.0-or-later legal review requirements.
-**Verified:** exact lockfile and consuming graph are now committed; CI #53 passed on SHA `87dd2707f7000f68e78017f3b0a78a515ad5ba58`. Audit report records zero vulnerabilities; CycloneDX SBOM and smoke-check evidence are committed. This is bounded technical verification, not full HP1 acceptance.
-**Remaining blockers:** GPL-3.0-or-later distribution/combination review; immutable H5P library archives and H5P Core/Editor assets with hashes/licenses; implement the H5P server/API endpoints and storage integration; run actual browser editor/player E2E. The UNKNOWN esprima license and install lifecycle assessment have been resolved technically; see `docs/evidence/hp1/LICENSE-AND-INSTALL-REVIEW.md`.
-**Exit:** exact-SHA CI plus completed provenance/license/runtime review, pinned runtime assets/library closure, server adapter/AJAX endpoints and browser execution evidence. The callback bridge alone is not HP1 completion. See [LUMI-INTEGRATION-DECISION.md](LUMI-INTEGRATION-DECISION.md).
+### Parallelism policy
+Analysis, API mapping, license review, artifact provenance, fixtures and test specifications may proceed in parallel. Repository changes remain serialized on `main`: one commit, wait for exact-SHA CI terminal, then the next commit. No feature branches. Do not claim parallel commits.
 
-### HP2 — Minimum real CADAS authoring vertical slice
-Implement CADAS-owned Lumi adapter around documented editor/player/server APIs; local-only server and synthetic identity; authoring route, load/save callbacks, render/player path and error states. Start with one reviewed content type (Multiple Choice is a candidate, subject to library/license/dependency review). Prove Create → Edit → Save → Reload → Preview/Play through CADAS app, not upstream demo.
-**Exit:** browser E2E passes on exact commit SHA.
+### WS-A — License and supply chain (HP1)
+**Current result:** technical inventory of the 107-component npm SBOM is complete; install lifecycle assessment is complete. GPL distribution/combination decision remains open. H5P library licenses are separate from npm SBOM.
+- Preserve original generated SBOM and manual esprima BSD-2-Clause resolution.
+- Prepare third-party notices requirements for permissive dependencies.
+- Obtain owner/counsel decision on GPL-3.0-or-later distribution model, combined work, corresponding source and notices obligations.
+- Re-run inventory whenever package graph changes.
+**Exit:** documented distribution decision and complete notices/source obligations for the exact shipped graph and selected H5P libraries. No legal clearance is implied by technical inventory.
 
-### HP3/HP4 — Library lifecycle and package interoperability
-Pin library metadata/dependency closure; implement safe import/export; run genuine package round-trip and negative archive corpus. Validation must not execute untrusted content.
+### WS-B — Lumi browser runtime and assets (HP1/HP2)
+**Current result:** exact 11.0.46 upstream README/source confirms Web Components registration, callback signatures and event names; actual browser rendering is not yet executed.
+- Pin official H5P Core and Editor runtime assets to immutable source/release and verify hashes/licenses.
+- Define browser test harness and required routes.
+- Prove editorloaded/saved/save-error and player initialized/xAPI events in a real browser.
+- Keep runtime local-only and synthetic; do not adopt upstream demo stack wholesale.
+**Exit:** editor/player render and callbacks/events execute in browser against CADAS adapter; assets have immutable provenance and license evidence.
 
-### HP5 — Persistence and immutable versions
-Connect editor save/load to CADAS storage interfaces; keep local adapter test-only; prove stop/start server and fresh-process readback; verify checksum, immutable create, idempotency and conflict rejection. Separate metadata from package/media binaries.
+### WS-C — CADAS-owned H5P server adapter (HP2)
+**Current result:** Lumi API boundary and endpoint families mapped; no HTTP server implementation is claimed.
+- Build a minimal local-only server around exact 11.0.46 `H5PEditor`, `H5PPlayer`, and `H5PAjaxEndpoint` APIs.
+- Configure trusted synthetic user/permission policy server-side; browser must never supply authoritative identity.
+- Implement bounded editor-model, player-model, save, AJAX, content-file and temporary-file routes required by selected activity/editor.
+- Map CADAS content IDs to Lumi identifiers server-side; validate payloads and errors; preserve range requests where required for file endpoints.
+- Review whether to use `h5p-express@11.0.46` or implement equivalent routes; no package adoption until API/dependency/license review.
+- Keep filesystem/local storage test-only; no cloud or Production database writes.
+**Exit:** contract tests and local HTTP integration tests pass; browser callbacks can call the server; authorization and negative cases pass. This is not production persistence.
 
-### HP6 — Authoring workflow
-Implement draft, validation report, review/approval, publish/withdraw, audit events and immutable version history. Begin with synthetic identity/authorization contract.
+### WS-D — Multiple Choice library/package closure (HP3/HP4)
+**Current result:** candidate H5P.MultiChoice 1.16.27 metadata and dependency identifiers are known. Root source snapshot is pinned to upstream commit `d9c8cd3077a1728b65802ea037a085d1ec369b66`; exact distributable archive/hash and recursive dependency artifacts are not yet accepted.
+- Resolve immutable commits/releases and exact archives for runtime dependencies FontAwesome 4.5, H5P.JoubelUI 1.3, H5P.Question 1.5, H5P.Components 1.0, H5P.Transition 1.0, H5P.FontIcons 1.0 and editor dependencies H5PEditor.RangeList 1.0 and H5PEditor.ShowWhen 1.0; resolve transitive edges recursively.
+- Verify each archive's SHA-256, internal library.json, scripts, semantics, assets and license.
+- Generate only synthetic fixtures; do not import/execute untrusted JS during validation.
+- Test valid package round-trip and malformed/adversarial ZIP fixtures.
+**Exit:** immutable artifact manifest and complete recursive dependency closure with hash/license evidence; import/export/validator tests pass.
 
-### HP7 — Security isolation
-Complete isolated-origin architecture and tests before learner playback. No active H5P on authenticated LMS origin. Keep fail-closed while origin/storage/grants/CSP/revocation are unproven.
+### WS-E — Vertical slice and persistence (HP2/HP5)
+Depends on WS-B/C/D. Prove Create → Edit → Save → Reload → Preview → Play, then restart server and read back content in a fresh process. Add immutable version, SHA-256, idempotency/conflict tests.
 
-### HP8 — Release acceptance
-Collect exact-SHA CI, browser E2E, real package corpus, SBOM/license/advisory, security, resource bounds, recovery, accessibility and runbook evidence. NO-GO until mandatory gates pass and deployment/provisioning is explicitly approved.
+### WS-F — Workflow and security (HP6/HP7)
+Prepare lifecycle/auth contracts in parallel; integrate after domain contracts stabilize. Implement draft/validate/review/approve/publish/withdraw, audit events and server-side authorization. Active content remains fail-closed until isolated-origin security passes.
 
-## 5A. Rancangan maraton paralel (ditetapkan 2027-01-02)
+### Release acceptance (HP8)
+Exact-SHA CI, browser E2E, valid/adversarial package corpus, SBOM/license/advisory review, security, resource bounds, recovery, accessibility, runbook and explicit deployment approval.
 
-### Workstream dan aturan paralelisme
+## 6. WS-A to WS-D execution report — 2027-01-02
 
-| Workstream | Gate | Fokus | Output wajib | Ketergantungan |
-|---|---|---|---|---|
-| WS-A | HP1 | Legal, license, provenance, install scripts | License inventory, UNKNOWN resolution, notice/source obligations, install-script decision | Dependency graph terkunci |
-| WS-B | HP1/HP2 | Browser runtime Lumi | Browser execution proof, editor/player component smoke, callback/event evidence | Exact package pins |
-| WS-C | HP2 | CADAS Lumi adapter | Server adapter, bounded routes, ID mapping, payload validation | WS-B API evidence |
-| WS-D | HP3/HP4 | Library dan package lifecycle | Pinned library closure, valid/adversarial fixtures, safe import/export | Adapter/library contract |
-| WS-E | HP5 | Persistence | Draft save/load, immutable version, SHA-256, restart readback | Storage contract + WS-C |
-| WS-F | HP6/HP7 | Workflow/security design | Lifecycle/auth contract, audit events, isolated-origin threat tests | Domain contracts; delivery remains fail-closed |
+| Workstream | Result this session | Status | Remaining |
+|---|---|---|---|
+| WS-A | Re-read exact 107-component inventory and install-hook evidence; identified GPL as legal decision, not technical PASS | TECHNICAL REVIEW CONFIRMED | Owner/counsel distribution decision; notices bundle |
+| WS-B | Read exact Lumi 11.0.46 Web Components README/source; mapped registration, callbacks, events and runtime server requirements | API DISCOVERY PASS / BROWSER NOT RUN | Pin Core/Editor assets and run real browser |
+| WS-C | Read exact 11.0.46 H5PAjaxEndpoint/index/source boundaries; mapped server endpoint families and required user injection | CONTRACT DISCOVERY PASS / IMPLEMENTATION NOT DONE | Minimal local HTTP adapter, tests and storage wiring |
+| WS-D | Pinned MultiChoice repository source commit `d9c8cd3077a1728b65802ea037a085d1ec369b66`; confirmed library.json says 1.16.27, MIT and declared runtime/editor dependencies | ROOT METADATA PROVENANCE PARTIAL | Archive SHA-256, recursive dependency artifact provenance/license closure |
 
-Paralel berarti analisis, audit, test specification, dan paket independen dapat disiapkan bersamaan. Perubahan repository tetap serial pada branch `main`: satu commit, tunggu CI exact-SHA terminal, baru commit berikutnya. Tidak membuat branch.
+Detailed evidence:
+- `docs/workstreams/WS-A-LICENSE-SUPPLY-CHAIN.md`
+- `docs/workstreams/WS-B-LUMI-RUNTIME-ASSETS.md`
+- `docs/workstreams/WS-C-SERVER-ADAPTER.md`
+- `docs/workstreams/WS-D-MULTIPLE-CHOICE-LIBRARY.md`
 
-### M1 — Lumi siap di browser (target maraton pertama)
+No WS-A–D is falsely marked fully complete. No real browser, archive SHA-256, recursive dependency closure, or production persistence is claimed.
 
-1. M1-A: rekonsiliasi seluruh dokumen HP1 terhadap lockfile, audit, SBOM dan CI #54.
-2. M1-B: audit lisensi semua 107 komponen, telusuri komponen UNKNOWN, catat GPL obligations dan notice/source distribution implications; bukan legal opinion.
-3. M1-C: review install/build scripts untuk dependency graph; tentukan apakah `--ignore-scripts` aman/layak atau perlu controlled allowlist. Jangan menjalankan script tidak dipercaya tanpa inspeksi.
-4. M1-D: jalankan Web Components 11.0.46 di browser sungguhan. Karena package mensyaratkan custom H5P server untuk editor/player data, save endpoint dan core AJAX endpoints, bangun dahulu adapter/server foundation minimum HP2, lalu buktikan registration, render, callbacks, events dan failure behavior.
-5. M1-E: tetapkan minimum content type (Multiple Choice kandidat), exact library archives dan dependency closure; metadata dari default branch saja belum cukup.
+## 7. Execution order after WS-A–D
 
-**M1 exit:** browser editor dan player benar-benar ter-render dan berfungsi dengan synthetic content melalui minimum CADAS-owned H5P server adapter; callback/event tests lulus; package/library archive closure immutable dan terdokumentasi; dependency/license/install-script review selesai; CI exact-SHA SUCCESS. Browser-entry resolution saja bukan browser execution. M1-D secara eksplisit memerlukan HP2 adapter foundation sebagai dependency teknis.
+1. Close WS-A owner/counsel decision and prepare notices obligations.
+2. Complete WS-D immutable dependency closure and hash verification.
+3. Complete WS-B Core/Editor asset pinning.
+4. Implement WS-C minimal local HTTP adapter against exact package APIs.
+5. Join WS-B/C/D for real browser Create/Edit/Save/Reload/Preview/Play.
+6. Prove restart persistence and immutable package lifecycle (WS-E).
+7. Implement workflow and isolated-origin controls (WS-F).
+8. Run HP8 acceptance. No deploy or provisioning without explicit approval.
 
-### M2 — CADAS authoring vertical slice
+## 8. Change log
 
-Implementasi CADAS-owned Lumi adapter dan tutor-facing route. Buktikan Create → Edit → Save → Reload. Sertakan loading/error/retry states, synthetic identity, server-side content ID mapping, dan server-side validation.
+### 1.8 — 2027-01-02
+- Replaced the old broad parallel marathon with WS-A–D foundation workstreams, WS-E vertical slice/persistence, WS-F workflow/security, and HP8 release acceptance.
+- Recorded exact CI #60 success and current main HEAD child evidence commit.
+- Reconciled technical evidence and blockers: 107-component SBOM, GPL review open, Lumi 11.0.46 callback bridge limits, official API/route requirements, and no browser execution.
+- Recorded WS-A–D actual discovery results and linked detailed evidence reports.
+- HP2 changed from NOT STARTED to IN PROGRESS — contract discovery only; no implementation PASS claimed.
+- Production remains NO-GO.
 
-### M3 — Player, package, dan persistence
-
-Buktikan Preview/Play, valid package round-trip, rejection untuk adversarial fixtures, immutable versions, SHA-256, idempotency/conflict handling, dan process-restart readback.
-
-### M4 — Workflow dan security
-
-Draft/validate/review/approve/publish/withdraw, audit trail, server-side authorization, isolated-origin design dan negative security tests. Learner delivery tetap fail-closed sampai HP7 lulus.
-
-### M5 — Release acceptance
-
-Exact-SHA CI, browser E2E, package corpus, SBOM/license/advisory, security, resource bounds, recovery, accessibility, runbook dan persetujuan deployment terpisah.
-
-### Target dan stop rules maraton
-
-- Gelombang pertama menargetkan M1 sampai M3; batch/AI dan cloud provisioning tetap ditunda.
-- Jangan klaim M1 selesai hanya karena dependency install/import berhasil.
-- Jika lisensi belum jelas atau ada kewajiban distribusi yang belum diputuskan, tandai HP1 BLOCKED pada bagian terkait; jangan menghapus atau mengganti dependency untuk menghindari review.
-- Jika browser runtime belum dapat dijalankan, M1 tetap IN PROGRESS dan jangan mulai mengklaim editor integration selesai.
-- Genuine Lumi exports tidak diminta sampai Tutor workflow siap dan disetujui.
-- Setiap akhir sesi, update roadmap otoritatif ini dengan status aktual, evidence, commit dan CI exact SHA.
-
-## 6. Architecture constraints
-
-- Tutor-facing authoring frontend with CADAS-owned workflow.
-- Lumi engine adapter isolates upstream API details from CADAS domain code.
-- Stateless APIs for bounded metadata, authorization and lifecycle requests.
-- Pinned library/content-type manager and dependency closure.
-- Defensive package pipeline for inspect/validate/import/export; no unsafe execution.
-- Existing approved metadata authority only after schema review; no schema is finalized here.
-- Durable provider-neutral object storage; local test adapter remains test-only. No provisioning without approval.
-- Evaluate bounded worker/container only if measured task limits require it; do not provision now.
-- Isolated registrable runtime origin, no authenticated LMS cookies, strict CSP and short-lived access.
-- Do not blindly adopt upstream demo Express, MongoDB, Redis, S3, ClamAV or other services. Select only what is required and reviewed.
-
-## 7. Definition of Done and stop rules
-
-A phase is complete only when user-visible route/workflow works; server-side validation/authorization is tested; loading/empty/success/failure states exist; positive/negative tests pass; CI passes exact SHA; runtime/browser evidence exists where required; security/dependency/license boundaries and limitations are recorded.
-
-Stop if selected Lumi version cannot be reconciled or graph fails provenance/license/advisory review. Do not bypass. If provider/origin/secret/account is missing, record dependency and continue safe source-only work; do not provision. If process-restart persistence is unproven, HP5 is not PASS. If isolated origin/grants are unproven, publishing/learner delivery remains fail-closed. Do not expand batch/AI or additional content types before one activity passes the full vertical slice.
-
-## 8. Current execution report
-
-| Workstream | Status | Next action |
-|---|---|---|
-| Validator and synthetic ZIP tests | PARTIAL PoC PASS | Preserve; expand with genuine corpus |
-| Storage adapter contract | PARTIAL PoC PASS | Real editor content persistence and restart test |
-| Lumi 11.0.46 provenance candidate | P0 PASS | Apply override and audit actual consuming graph |
-| Lumi consuming package selection | PROVISIONAL | `h5p-server` + `h5p-webcomponents` 11.0.46; see integration decision |
-| Consuming lockfile / actual graph audit | PASS (bounded CI evidence) | Lockfile pinned; clean normal npm ci; zero-vulnerability audit; SBOM committed; see `docs/evidence/hp1/` |
-| Laptop upstream Lumi demo | PASS | Retain reference evidence; do not copy node_modules |
-| CADAS Lumi consuming app | HP1 IN PROGRESS | GPL distribution review, H5P server/AJAX/core assets, pinned library closure and browser E2E |
-| Lumi Web Components callback bridge | UNIT/CONTRACT TESTS PASS | `src/lumi/webcomponent-adapter.mjs`; real browser and server integration still open |
-| HP1 license/install-script evidence | TECHNICAL INVENTORY PASS / LEGAL REVIEW OPEN | esprima BSD-2-Clause resolution recorded; no install hooks; GPL distribution review open |
-| M1 Multiple Choice library candidate | PARTIAL / NOT PINNED | Resolve immutable archives, checksums, license and editor/runtime closure |
-| M1 browser editor/player runtime | BLOCKED BY HP2 SERVER ADAPTER | Implement minimal CADAS-owned H5P endpoints, then run real browser render/callback tests |
-| CADAS editor/player | NOT STARTED | HP2 |
-| Library/content-type management | NOT STARTED | HP3 |
-| Durable storage | NOT STARTED | HP5; provider decision later |
-| Authoring approval lifecycle | NOT STARTED | HP6 |
-| Isolated-origin security | BLOCKED | HP7 |
-| Production release | NO-GO | HP8 |
-
-## 9. Change log
-
-### 1.7 — 2027-01-02
-- M1-D callback bridge skeleton implemented in `src/lumi/webcomponent-adapter.mjs`: editor/player load callbacks, save callback, ID validation, server authorization hook and DOM element mounting.
-- Added `test/lumi/webcomponent-adapter.test.mjs` covering new/existing content, authorization, save payload/result validation and mounting. CI #59 exact SHA `a121c2ba70cfcd8ff31d577599d8ea0677badc2a` SUCCESS.
-- Added `docs/evidence/hp1/M1-BROWSER-ADAPTER-BOUNDARY.md` documenting the real server responsibilities and explicit limits. No claim of browser rendering or working H5P server.
-- HP1 remains IN PROGRESS. The callback bridge is a tested client contract, not the server adapter. H5P AJAX routes, Core/Editor assets, immutable Multiple Choice library closure and browser E2E remain outstanding. GPL distribution review remains a release/legal blocker.
-- CI #57 exact SHA `6e2c08a83edcd258776eaf7ee8e9dffa4b736cdb` SUCCESS; CI #59 exact SHA `a121c2ba70cfcd8ff31d577599d8ea0677badc2a` SUCCESS. The CI evidence job generated child evidence commit `88e564ebdd33a754b91b0911a8ce0a9fb7597a20`.
-
-### 1.6 — 2027-01-02
-- M1-A selesai secara dokumentasi: LUMI-INTEGRATION-DECISION.md direkonsiliasi dengan lockfile, audit, SBOM dan CI #54; blocker lockfile lama dihapus.
-- M1-B technical inventory: esprima@1.2.5 UNKNOWN pada SBOM ditelusuri ke LICENSE.BSD pada exact upstream tag 1.2.5 dan direview sebagai BSD-2-Clause; GPL distribution review tetap terbuka.
-- M1-C: lockfile tidak menandai dependency hasInstallScript dan root manifest tidak memiliki install lifecycle hooks. CI kini mengassert fakta tersebut dan menjalankan npm ci normal tanpa --ignore-scripts.
-- M1-E partial: dependency identifiers Multiple Choice sudah diinventarisasi; exact immutable H5P library archives dan full closure belum disahkan.
-- CI #56 SUCCESS pada exact SHA ec921c7c68016b74bf229d18d565e27758d10def, termasuk clean npm ci normal, audit, SBOM dan baseline tests.
-- M1-D belum selesai: Lumi Web Components memerlukan custom H5P server endpoints. Browser entry resolution bukan render; adapter foundation dari HP2 harus dibuat sebelum browser editor/player end-to-end dapat dibuktikan.
-- M1 tetap IN PROGRESS; tidak ada klaim M1 PASS atau production readiness.
-
-### 1.5 — 2027-01-02
-- Menambahkan rancangan maraton paralel WS-A sampai WS-F dan milestone M1–M5.
-- Mendefinisikan M1 exit criteria: browser execution nyata, editor/player render, callback/event evidence, license/install-script review, serta pinned library closure.
-- Menegaskan serial commit ke main dan exact-SHA CI gate; tidak ada branch tambahan atau klaim PASS tanpa evidence.
-
-### 1.4 — 2027-01-02
-- Reconciles roadmap with committed Lumi consuming dependency evidence; removes the obsolete registry/lockfile blocker.
-- Records exact direct package pins (`h5p-server` and `h5p-webcomponents` 11.0.46), `underscore@1.13.8` override, clean CI install, zero-vulnerability actual-graph audit, CycloneDX 1.5 SBOM and bounded smoke checks.
-- Records CI #53 SUCCESS on exact SHA `87dd2707f7000f68e78017f3b0a78a515ad5ba58`; evidence files are committed under `docs/evidence/hp1/`.
-- Keeps HP1 IN PROGRESS: GPL/UNKNOWN license review, install-script assessment, browser execution and CADAS adapter integration remain open. No HP2 PASS is claimed.
-
-### 1.2 — 2027-01-02
-- Verifikasi ulang commit `0e36842e9cdc7140dd2df7970629f342c3affcf9` sebagai HEAD branch `main`.
-- CI #44 pada exact SHA tersebut berstatus SUCCESS; ini memvalidasi perubahan dokumentasi keputusan HP1, bukan kelulusan HP1 atau integrasi runtime.
-- Tidak ada perubahan status gate: HP1 tetap terhambat lockfile dan audit dependency consuming graph.
-
-### 1.1 — 2027-01-02
-- Records provisional minimum Lumi consuming package set and CADAS adapter findings.
-- Moves HP1 to IN PROGRESS while explicitly recording the lockfile/registry-access blocker; no PASS is claimed.
-- Links the detailed decision and API findings in `LUMI-INTEGRATION-DECISION.md`.
-
-### 1.0 — 2027-01-02
-- Establishes this as the authoritative H5P Production roadmap, separate from LES CADAS LMS master roadmap.
-- Records laptop Lumi upstream demo evidence and limitations.
-- Establishes HP0–HP8 gates and critical path beginning with exact dependency selection.
-- Records 11.0.46 vs 11.0.47 and 91 upstream demo vulnerability findings without misattributing them to CADAS.
+### 1.7 and earlier
+- Retained prior history in Git commit ancestry. See previous roadmap versions and evidence commits.
