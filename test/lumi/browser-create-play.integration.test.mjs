@@ -181,6 +181,10 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
     ['2', '3'],
     'both answer values must be present before Save'
   );
+  const overallFeedback = editorFrame.locator('.field-name-overallFeedback input[placeholder="Fill in the feedback"]');
+  await overallFeedback.fill('Good work. Your answer has been checked.');
+  assert.equal(await overallFeedback.inputValue(), 'Good work. Your answer has been checked.',
+    'required overall feedback must be completed before Save');
   await page.screenshot({ path: path.join(artifactDir, 'editor-loaded.png'), fullPage: true });
 
   const createSave = page.waitForResponse((response) =>
