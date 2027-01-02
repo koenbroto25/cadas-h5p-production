@@ -1,7 +1,7 @@
 # WS-C — CADAS-Owned H5P Server Adapter
 
 Date: 2027-01-02  
-Status: OFFICIAL LUMI EXPRESS ADAPTER SELECTED / LOCAL INTEGRATION NOT IMPLEMENTED
+Status: LOCAL LUMI RUNTIME FACTORY IMPLEMENTED AND CONSTRUCTION-TESTED / HTTP REAL-CONTENT INTEGRATION OPEN
 
 ## Exact source reviewed
 Lumi upstream `v11.0.46`, peeled commit `26e254d5d1d6850a6137976f9b926822f518d5ae`:
@@ -43,19 +43,31 @@ Use the official `@lumieducation/h5p-express@11.0.46` package rather than recrea
 - Local filesystem adapters are test-only; no Production DB/cloud storage changes.
 - Review `h5p-express@11.0.46` before deciding whether it is safer/smaller than a CADAS-owned HTTP route layer. Do not add it blindly.
 
-## Implementation not yet done
+## Runtime factory — Paket 1
 
-The exact `H5PEditor.saveOrUpdateContentReturnMetaData(contentId, parameters, metadata, mainLibraryUbername, user)` signature was confirmed in v11.0.46 source. `H5PEditor.render(contentId, language, user)` and `getContent(contentId, user)` are the two calls that must be combined for an existing-content editor model; new content uses an undefined content ID. `H5PPlayer.render(contentId, actingUser, options?)` supplies the player model when a model-returning renderer is configured.
+Implemented in `src/lumi/local-runtime.mjs`:
+- Creates one local data root with `libraries`, `temporary`, `content` and `user-data` directories.
+- Constructs Lumi `H5PConfig`, filesystem-backed editor via exported `fs(...)`, `FileContentUserDataStorage` and a real `H5PPlayer` sharing the editor's library/content storage.
+- Disables Content Hub, remote fetching and usage statistics for deterministic local PoC.
+- Supplies explicit permission-system methods scoped to the fixed server-owned synthetic user; it does not use Lumi's permissive default.
+- Creates the real Lumi API bridge and local HTTP app with Core/Editor paths supplied explicitly by the caller.
+- Returns the app, API, config, editor, player, local paths and synthetic user.
 
-The official `h5p-express` adapter expects server-populated `req.user` and `req.t`; the local harness must inject a fixed synthetic user and never accept browser-provided identity. The adapter defaults to a permissive permission system if the editor is constructed without one, so production authorization is not satisfied by simply mounting the router.
-No HTTP server, route handler, browser harness, real storage binding, or endpoint integration test is claimed. This workstream has completed source/API discovery only.
+The official router import was corrected to the named export `h5pAjaxExpressRouter` from `@lumieducation/h5p-express`. A wrong default import was exposed by the first construction test and fixed before acceptance.
 
-## Next actions
-1. Implement the local-only Express harness with `H5P.fs`, H5PEditor/H5PPlayer model renderers and the official `h5p-express` router.
-2. Add server-owned synthetic identity, explicit local permissions, and Web Component editor/player model and save endpoints.
-3. Add HTTP integration tests for create/load/save/player, authorization, malformed input, ranges and missing files.
-4. Add positive, malformed-input, authorization, range and missing-file tests.
-5. Connect the callback bridge and run browser tests after WS-B/WS-D dependencies are available.
+### Paket 1 test evidence
+- `test/lumi/local-runtime.test.mjs` creates temporary Core/Editor asset directories and a fresh data root, calls the factory, verifies real editor/player methods and `H5PPlayer` instance, confirms all four storage directories exist, checks local-only configuration, and confirms the HTTP app/API bridge are composed.
+- `npm run check` includes `src/lumi/local-runtime.mjs`.
+- CI #86 SUCCESS on exact SHA `9276c3a8414b8b0acc47bdab15ead90b151b0aee` (run `53289083779`); repository baseline/PoC tests and Lumi dependency/SBOM job both passed.
+- CI #85 FAILED because the new test exposed the default-vs-named router import error. The import was corrected; CI #86 is the passing rerun.
+- Paket 1 acceptance is **PASS** for runtime construction/composition only. It does not prove that Core/Editor browser assets are populated, that a real H5P library can be saved/played, or that full HTTP create/edit/save/player/AJAX flows work.
+
+## Remaining WS-C work — Paket 2
+1. Supply verified pinned Core/Editor assets and a genuine synthetic H5P library fixture from the separate WS-B/WS-D workstreams.
+2. Test create model, save new content, reload existing content, player model and official AJAX routes against the real editor/player objects.
+3. Verify content/library/temp-file route behavior, byte ranges, permission denials, malformed requests and missing files.
+4. Run browser E2E only after actual libraries and assets are available.
+5. Test persistence across a fresh server process using the same data root.
 
 ## Acceptance
 Local HTTP integration tests and browser callbacks pass using synthetic content; authorization and negative cases pass. No Production persistence or deployment is implied.
