@@ -77,6 +77,12 @@ export function createLocalH5pHttpApp({
 
   app.disable('x-powered-by');
   app.use(express.json({ limit: '256kb', strict: true }));
+  // The official H5P editor sends AJAX form fields as
+  // application/x-www-form-urlencoded (for example action=libraries). Without
+  // this parser the Lumi router receives an empty req.body and rejects valid
+  // browser requests as malformed-request. Multipart uploads remain handled
+  // by express-fileupload below.
+  app.use('/h5p', express.urlencoded({ extended: false, limit: '256kb', parameterLimit: 128 }));
   // Lumi's official AJAX controller reads multipart uploads from req.files.
   // Keep uploads on disk, bounded, and automatically cleaned after the response.
   app.use('/h5p', fileUpload({
