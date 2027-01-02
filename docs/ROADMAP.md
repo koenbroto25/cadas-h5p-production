@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.1
+- Versi: 1.2
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: membangun aplikasi H5P Production dengan Lumi sebagai engine terintegrasi; bukan menyalin demo upstream.
@@ -146,6 +146,11 @@ Stop if selected Lumi version cannot be reconciled or graph fails provenance/lic
 | Production release | NO-GO | HP8 |
 
 ## 9. Change log
+
+### 1.2 — 2027-01-02
+- Verifikasi ulang commit `0e36842e9cdc7140dd2df7970629f342c3affcf9` sebagai HEAD branch `main`.
+- CI #44 pada exact SHA tersebut berstatus SUCCESS; ini memvalidasi perubahan dokumentasi keputusan HP1, bukan kelulusan HP1 atau integrasi runtime.
+- Tidak ada perubahan status gate: HP1 tetap terhambat lockfile dan audit dependency consuming graph.
 
 ### 1.1 — 2027-01-02
 - Records provisional minimum Lumi consuming package set and CADAS adapter findings.
