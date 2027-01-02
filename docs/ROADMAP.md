@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.26
+- Versi: 1.29
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -566,3 +566,42 @@ The latest implementation commits are:
 - Validator remains bounded (512 entries; prior cap 256 rejected this complete package) and now accepts valid single-token H5P machine names such as `FontAwesome`.
 - Evidence: `docs/evidence/hp1/ws-d-multichoice-archive-manifest.json`, `docs/evidence/hp1/ws-d-multichoice-package-evidence.json`.
 - Scope is deliberately limited: this does not prove actual browser player rendering, live Lumi editor execution, persisted import/export round-trip, isolated-origin security or Production readiness. Those remain separate WS-B/WS-C/E2E gates.
+
+
+## 2D. Status eksekusi maraton — 2027-01-03 (v1.29)
+
+Bagian ini adalah status otoritatif terbaru dan mengoreksi status historis yang lebih lama.
+
+### Verifikasi CI terbaru
+- Main HEAD saat pemeriksaan: `414a63dd443faf5300fc84fc4a16f971a914b80b` (evidence child commit otomatis dari CI; parent engineering/roadmap SHA `2fe82ad66b117c950d13709a16686fe7ce5727fa`).
+- CI #143 / run `53321076289` pada exact SHA `2fe82ad66b117c950d13709a16686fe7ce5727fa`: repository baseline SUCCESS; dependency lock/audit/SBOM SUCCESS; Core/Editor asset acquisition + path/hash/provenance validation SUCCESS; real Lumi HTTP package upload/save/load/Range/fresh-process restart SUCCESS; browser E2E FAILED.
+- Browser failure terisolasi pada test harness: timeout 90 detik menunggu custom host event `editorloaded` setelah tombol Use. Trace dan screenshot membuktikan editor MultiChoice nyata telah terbuka di iframe dan form authoring dirender; namun test menunggu event yang tidak dipancarkan ke host window. Screenshot juga memperlihatkan form baru masih kosong, sehingga asumsi bahwa pemilihan tipe konten otomatis mengisi pertanyaan dari template tidak valid.
+- Browser artifact run #143: artifact ID `18473949910`, SHA-256 ZIP `0513e260ed3cec9758f7c49fbaa046e6760c3fc0c30e24980cadc20acd9297ad`. Trace/screenshot diperiksa; bukti ini menunjukkan kegagalan test harness, bukan kelulusan alur authoring.
+- CI #142 browser job sebelumnya CANCELLED karena push roadmap memicu workflow baru saat concurrency masih `cancel-in-progress: true`. CI #143 browser job berjalan sampai terminal dan FAILED karena timeout di atas. Orkestrasi concurrency masih perlu diperbaiki menjadi antrean (cancel-in-progress false).
+
+### Status gate terkini
+| Workstream / gate | Status | Bukti dan batas |
+|---|---|---|
+| WS-A — supply chain/legal | TECHNICAL INVENTORY PASS / LEGAL OPEN | Dependency audit/SBOM dibuat; konflik metadata lisensi H5P Editor Composer (GPL-3.0) vs klaim README MIT dan kewajiban notices/distribusi belum diputuskan Owner/counsel. |
+| WS-B — Core/Editor assets | LOCAL ASSET ACQUISITION PASS | CI #143 mengunduh Core 67 files dan Editor 216 files; 57 required paths, provenance dan SHA-256 tervalidasi. Compatibility dan legal release review tetap harus dibatasi pada exact runtime graph. |
+| WS-C — real HTTP | LOCAL SYNTHETIC PoC PASS | CI #143 membuktikan real Lumi HTTP package upload, save/load, file/Range flows dan process restart pada filesystem sementara. Bukan production durability/security acceptance. |
+| WS-E — browser authoring/play | FAILED / FIX REQUIRED | Real editor UI tampil; test belum mengisi form dan menunggu event host yang salah. Belum ada bukti browser Create → Edit → Save → Reload → Preview → Play selesai. |
+| WS-E — server restart persistence | LOCAL SYNTHETIC PoC PASS | Proses baru membaca konten dari filesystem sementara yang sama pada job HTTP integration. Browser-driven restart round-trip belum dibuktikan. |
+| WS-F — workflow | STATE MACHINE IMPLEMENTED / PERSISTENCE OPEN | Pure lifecycle state machine ada; durable file-backed repository, atomic concurrency, audit integrity dan API authorization belum lengkap. |
+| HP7 — isolation/security | BLOCKED / NOT ACCEPTED | Threat/design baseline saja; launch grant, origin isolation, CSP/cookie/replay/revocation dan adversarial tests belum lulus. |
+| HP8 — final acceptance | NOT STARTED | Legal, security, browser, workflow persistence, recovery, accessibility, performance dan runbook masih terbuka. |
+
+### Urutan kerja berikutnya
+1. Perbaiki browser test agar menunggu DOM editor yang nyata di iframe (bukan event host yang tidak tersedia), lalu isi title/question/options/correct answer melalui UI; buktikan Save dan fresh reload.
+2. Perbaiki CI concurrency ke `cancel-in-progress: false` agar commit roadmap/evidence tidak membatalkan acceptance run lain.
+3. Ulangi browser E2E pada exact SHA; verifikasi Preview/Play, answer feedback, xAPI/score dan console/network errors. Setelah itu tambah browser-driven server restart pada data root yang sama.
+4. Implementasikan WS-F durable local file-backed workflow repository: atomic write, optimistic revision, immutable version/hash, idempotency, append-only audit integrity dan concurrency/isolation tests. Semua test local/temp-only.
+5. Tambahkan HP7 local-only grant verifier dan adversarial tests (expiry, audience, content/version/session binding, revocation, replay, origin, IDOR, CSP/iframe/cookie boundary). Tidak membuat production origin.
+6. Selesaikan license/notices matrix berdasarkan dependency graph yang benar-benar didistribusikan dan catat keputusan Owner/counsel.
+7. Setelah setiap engineering change, tunggu seluruh CI exact-SHA terminal, lalu update roadmap. HP8 tetap NOT STARTED sampai seluruh acceptance evidence dan persetujuan eksplisit lengkap.
+
+### Guardrails
+- Hanya branch `main`; commit engineering serial, satu per satu.
+- Tidak ada Neon Production DB write/migration/schema/RLS, Vercel deploy, domain/DNS/TLS/provisioning, cloud storage/worker atau secret changes tanpa izin eksplisit.
+- Synthetic content/identity dan local temporary filesystem saja; jangan meminta genuine Lumi export.
+- Tidak mengklaim browser E2E PASS berdasarkan tampilan editor saja; acceptance harus mencakup isi form, save, reload, play, feedback, xAPI/score dan pemeriksaan error.
