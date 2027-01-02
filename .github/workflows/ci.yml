@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: h5p-production-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   repository-baseline:
