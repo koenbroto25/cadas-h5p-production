@@ -153,6 +153,47 @@ Urutan acceptance milik Owner tidak berubah. Research dan test-design berjalan p
 - Do not request genuine Lumi exports yet. Do not claim browser execution, restart persistence, workflow/isolation security, or production readiness without the corresponding reproducible evidence.
 
 
+
+## 2D. Eksekusi lanjutan maraton — 2027-01-02 (v1.28)
+
+Bagian ini memperbarui status berdasarkan bukti pipeline terbaru. Bagian historis tetap dipertahankan.
+
+### Engineering commit dan exact-SHA CI
+- Engineering commit: `d1503f5b26f14b291422f0e08f3b3d0cbdcecd1a` — `test(browser): target actual MultiChoice Use action`.
+- CI run #142: `53320933957`, dipicu untuk exact engineering SHA di atas. Baseline/unit-contract, dependency/SBOM, dan acquisition/verification asset jobs telah SUCCESS.
+- CI real Lumi HTTP + restart job telah SUCCESS. Browser Create → Edit → Save → Reload → Preview → Play job masih QUEUED pada pemeriksaan terakhir; jangan menandai WS-E browser PASS.
+- CI workflow otomatis membuat evidence child commit `8a9790fd1cd70acb09f1c385a323cd23e0a1ba07` pada `main`. Child commit ini hanya memperbarui lockfile/SBOM evidence; ia bukan engineering acceptance SHA.
+
+### Temuan dan tindakan browser E2E
+- Run #141 (`53318496870`) lulus pada baseline, asset acquisition, dependency/SBOM, dan real HTTP/restart, tetapi gagal pada browser E2E.
+- Trace Playwright menunjukkan locator regex luas `/Use|Select|Create|Continue/` justru memilih heading dengan accessible name "Select content type", bukan tombol Use di detail MultiChoice. Akibatnya H5P Hub kembali menutup panel dan editor tidak pernah menerima pilihan library.
+- Perbaikan pada `d1503f5b` menargetkan `.h5p-hub-content-type-detail button.h5p-hub-button-primary` dengan teks tepat `Use`, dan memperbaiki argumen opsi `page.waitForFunction` agar timeout diterapkan pada parameter options yang benar.
+- Acceptance browser tetap menuntut alur UI nyata; tidak boleh mengganti dengan pemanggilan callback langsung atau seed-only flow.
+
+### Status penerimaan terkini
+| Workstream | Status | Bukti saat ini | Sisa gerbang |
+|---|---|---|---|
+| WS-A — Supply chain | **TECHNICAL INVENTORY COMPLETE / LEGAL OPEN** | Exact lockfile, 107-component SBOM, npm audit, no install lifecycle script, manual esprima BSD-2-Clause resolution | Third-party notices bundle dan Owner/counsel decision atas GPL-3.0-or-later dan distribusi |
+| WS-B — Browser assets | **ACQUISITION + HASH VERIFICATION PASS / COMPATIBILITY OPEN** | CI #142 asset job SUCCESS; Core 67 files, Editor 216 files, 57 required paths, provenance dan per-file SHA manifest | Real browser load/compatibility (bergantung WS-E); Editor PHP candidate API 1.28 compatibility; legal review |
+| WS-C — Real HTTP | **PASS FOR LOCAL SYNTHETIC VERTICAL SLICE** | CI #142 real Lumi HTTP job SUCCESS: package upload/install, create/save/load/player, library/content/temp-file retrieval, multipart dan Range checks | Tambahkan/pertahankan negative auth, malformed/range/upload abuse evidence; bukan production adapter acceptance |
+| WS-E — Browser | **IN PROGRESS / NOT ACCEPTED** | Browser harness dan Playwright run; selector bug telah diperbaiki pada `d1503f5b`; CI #142 browser job queued | Successful exact-SHA browser Create → Edit → Save → Reload → Preview → Play; answer feedback, xAPI/score, zero console/network errors |
+| WS-E — Restart | **PASS FOR LOCAL SYNTHETIC FILESYSTEM** | CI #142 real HTTP + fresh-process restart job SUCCESS | Extend evidence for corruption/recovery/restore and operational retention; not cloud/production durability |
+| WS-F — Workflow | **STATE MACHINE PASS / PERSISTENCE OPEN** | Pure transition module and tests for roles, transitions, immutable checksum, revision, idempotency and self-approval; earlier exact CI #121 passed | Persistent repository/API, atomic concurrency control, durable tamper-evident audit, authorization integration |
+| WS-F — Isolation / HP7 | **DESIGN ONLY / BLOCKED** | Trust boundary and threat/security acceptance design | Local grant/CSP/iframe/cookie/replay/revocation/IDOR tests; production origin requires explicit approval |
+| HP8 | **NOT STARTED** | Acceptance ledger and technical evidence partially populated | Browser pass, workflow persistence, isolation security, legal, performance, recovery, accessibility, runbook and explicit release approval |
+
+### Next execution order
+1. Wait for CI #142 browser job to reach terminal state and inspect its full log/artifacts. If it fails, diagnose from the exact trace and make one targeted fix before the next commit.
+2. Once browser passes, add a separate browser fresh-process restart assertion using the same content ID and compare metadata, params, library version and content checksum.
+3. Implement WS-F local file-backed workflow repository with atomic writes, revision checks, audit integrity verification and concurrency tests. Keep it DB-free and local-only.
+4. Implement HP7 local test-only launch grant verifier: signed short-lived claims bound to audience, content ID, immutable version and session; expiry/revocation/replay rejection; exact Origin checks. Do not provision or enable a public content origin.
+5. Build notices and legal evidence inventory; GPL distribution question remains a release blocker pending Owner/counsel decision.
+6. Update this roadmap again with exact CI run, browser outcome, commits, blockers and evidence paths before declaring the next package complete.
+
+### Guardrails
+No Production DB/schema/RLS writes, Vercel deploy, domain/DNS/TLS provisioning, cloud storage/worker provisioning, or active-content production delivery. Keep all engineering changes on `main`, one engineering commit at a time, and wait for exact-SHA CI before continuing. CI evidence child commits do not substitute for engineering test evidence.
+
+
 ## 3. Baseline dan CI
 - Direct dependencies: `@lumieducation/h5p-server@11.0.46`, `@lumieducation/h5p-webcomponents@11.0.46`; override `underscore@1.13.8`.
 - CI #67: SUCCESS, run `53281413495`; ketiga job selesai SUCCESS. Evidence child commit terbaru: `c4f29a1218af09c6026db3aad33df7c924bedeb6`.
