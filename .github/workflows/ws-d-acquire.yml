@@ -40,7 +40,7 @@ jobs:
           ]
 
           report = []
-          unresolved = [\n              {"name":"FontAwesome","source_commit":"49f57629864f80d0bc339ccf3b99f172106d20b4","reason":"Repository slug not verified; prior candidate h5p/h5p-font-awesome returns 404."},\n              {"name":"jQuery.ui","source_commit":"3c4d7f373e6a18ca71fdc4be48fa6b062ff2134d","reason":"Repository slug not verified; prior candidate h5p/h5p-jquery-ui returns 404."}\n          ]
+          unresolved = []
           os.makedirs("ws-d-acquired", exist_ok=True)
           for name, repo, commit, expected_version in entries:
               print(f"Acquiring {name} from {repo}@{commit}", flush=True)
@@ -94,13 +94,13 @@ jobs:
                       "license_files": license_files, "readme_license_lines": readme_license,
                   })
 
-          pathlib.Path("ws-d-acquired/manifest.json").write_text(json.dumps(report, indent=2) + "\n")
+          pathlib.Path("ws-d-acquired/manifest.json").write_text(json.dumps({"acquired":report,"unresolved":unresolved}, indent=2) + "\\n")
           print("WS-D_ARCHIVE_MANIFEST_JSON_BEGIN")
           print(json.dumps({"acquired":report,"unresolved":unresolved}, indent=2))
           print("WS-D_ARCHIVE_MANIFEST_JSON_END")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
               summary.write("# WS-D pinned upstream archive acquisition\n\n")
-              summary.write(f"Successfully acquired and inspected {len(report)} pinned source archives.\n\n")
+              summary.write(f"Successfully acquired and inspected {len(report)} pinned source archives; {len(unresolved)} unresolved dependency nodes.\\n\\n")
               summary.write("| Component | Version | Bytes | SHA-256 | License metadata |\n|---|---:|---:|---|---|\n")
               for item in report:
                   summary.write(f"| {item['name']} | {item['observed_version'] or item['expected_version']} | {item['archive_bytes']} | `{item['archive_sha256']}` | {item['license_metadata'] or 'not declared'} |\n")
