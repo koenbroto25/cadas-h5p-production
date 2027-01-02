@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.4
+- Versi: 1.5
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: membangun aplikasi H5P Production dengan Lumi sebagai engine terintegrasi; bukan menyalin demo upstream.
@@ -111,6 +111,56 @@ Complete isolated-origin architecture and tests before learner playback. No acti
 ### HP8 — Release acceptance
 Collect exact-SHA CI, browser E2E, real package corpus, SBOM/license/advisory, security, resource bounds, recovery, accessibility and runbook evidence. NO-GO until mandatory gates pass and deployment/provisioning is explicitly approved.
 
+## 5A. Rancangan maraton paralel (ditetapkan 2027-01-02)
+
+### Workstream dan aturan paralelisme
+
+| Workstream | Gate | Fokus | Output wajib | Ketergantungan |
+|---|---|---|---|---|
+| WS-A | HP1 | Legal, license, provenance, install scripts | License inventory, UNKNOWN resolution, notice/source obligations, install-script decision | Dependency graph terkunci |
+| WS-B | HP1/HP2 | Browser runtime Lumi | Browser execution proof, editor/player component smoke, callback/event evidence | Exact package pins |
+| WS-C | HP2 | CADAS Lumi adapter | Server adapter, bounded routes, ID mapping, payload validation | WS-B API evidence |
+| WS-D | HP3/HP4 | Library dan package lifecycle | Pinned library closure, valid/adversarial fixtures, safe import/export | Adapter/library contract |
+| WS-E | HP5 | Persistence | Draft save/load, immutable version, SHA-256, restart readback | Storage contract + WS-C |
+| WS-F | HP6/HP7 | Workflow/security design | Lifecycle/auth contract, audit events, isolated-origin threat tests | Domain contracts; delivery remains fail-closed |
+
+Paralel berarti analisis, audit, test specification, dan paket independen dapat disiapkan bersamaan. Perubahan repository tetap serial pada branch `main`: satu commit, tunggu CI exact-SHA terminal, baru commit berikutnya. Tidak membuat branch.
+
+### M1 — Lumi siap di browser (target maraton pertama)
+
+1. M1-A: rekonsiliasi seluruh dokumen HP1 terhadap lockfile, audit, SBOM dan CI #54.
+2. M1-B: audit lisensi semua 107 komponen, telusuri komponen UNKNOWN, catat GPL obligations dan notice/source distribution implications; bukan legal opinion.
+3. M1-C: review install/build scripts untuk dependency graph; tentukan apakah `--ignore-scripts` aman/layak atau perlu controlled allowlist. Jangan menjalankan script tidak dipercaya tanpa inspeksi.
+4. M1-D: jalankan Web Components 11.0.46 di browser sungguhan dan buktikan editor/player registration, load/save callbacks, events, serta failure behavior.
+5. M1-E: tetapkan minimum content type (Multiple Choice kandidat) dan dependency closure yang diperlukan, dengan versi/lisensi terverifikasi.
+
+**M1 exit:** browser editor dan player benar-benar ter-render dan berfungsi dengan synthetic content; callback/event tests lulus; package/library closure terdokumentasi; dependency/license/install-script review selesai; CI exact-SHA SUCCESS. Browser-entry resolution saja bukan browser execution.
+
+### M2 — CADAS authoring vertical slice
+
+Implementasi CADAS-owned Lumi adapter dan tutor-facing route. Buktikan Create → Edit → Save → Reload. Sertakan loading/error/retry states, synthetic identity, server-side content ID mapping, dan server-side validation.
+
+### M3 — Player, package, dan persistence
+
+Buktikan Preview/Play, valid package round-trip, rejection untuk adversarial fixtures, immutable versions, SHA-256, idempotency/conflict handling, dan process-restart readback.
+
+### M4 — Workflow dan security
+
+Draft/validate/review/approve/publish/withdraw, audit trail, server-side authorization, isolated-origin design dan negative security tests. Learner delivery tetap fail-closed sampai HP7 lulus.
+
+### M5 — Release acceptance
+
+Exact-SHA CI, browser E2E, package corpus, SBOM/license/advisory, security, resource bounds, recovery, accessibility, runbook dan persetujuan deployment terpisah.
+
+### Target dan stop rules maraton
+
+- Gelombang pertama menargetkan M1 sampai M3; batch/AI dan cloud provisioning tetap ditunda.
+- Jangan klaim M1 selesai hanya karena dependency install/import berhasil.
+- Jika lisensi belum jelas atau ada kewajiban distribusi yang belum diputuskan, tandai HP1 BLOCKED pada bagian terkait; jangan menghapus atau mengganti dependency untuk menghindari review.
+- Jika browser runtime belum dapat dijalankan, M1 tetap IN PROGRESS dan jangan mulai mengklaim editor integration selesai.
+- Genuine Lumi exports tidak diminta sampai Tutor workflow siap dan disetujui.
+- Setiap akhir sesi, update roadmap otoritatif ini dengan status aktual, evidence, commit dan CI exact SHA.
+
 ## 6. Architecture constraints
 
 - Tutor-facing authoring frontend with CADAS-owned workflow.
@@ -149,6 +199,11 @@ Stop if selected Lumi version cannot be reconciled or graph fails provenance/lic
 | Production release | NO-GO | HP8 |
 
 ## 9. Change log
+
+### 1.5 — 2027-01-02
+- Menambahkan rancangan maraton paralel WS-A sampai WS-F dan milestone M1–M5.
+- Mendefinisikan M1 exit criteria: browser execution nyata, editor/player render, callback/event evidence, license/install-script review, serta pinned library closure.
+- Menegaskan serial commit ke main dan exact-SHA CI gate; tidak ada branch tambahan atau klaim PASS tanpa evidence.
 
 ### 1.4 — 2027-01-02
 - Reconciles roadmap with committed Lumi consuming dependency evidence; removes the obsolete registry/lockfile blocker.
