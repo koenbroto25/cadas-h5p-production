@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.15
+- Versi: 1.16
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -196,7 +196,34 @@ Detailed evidence:
 ### Definition of done
 All five items above have test evidence attached to a successful exact-SHA CI run. A green baseline/unit/supply-chain workflow is not sufficient. HP7 isolation and WS-A legal distribution review remain independent release blockers; passing the local PoC does not authorize production deployment or redistribution.
 
-## 10. Change log
+## 10. Current execution progress — 2027-01-02
+
+| Work item | Implemented in repository | Verified evidence | Status |
+|---|---|---|---|
+| Roadmap execution plan | Five-phase plan and acceptance ledger | Commit `80b8b0c404e318fbd0ba63f065b67927b5e6ec4a` | COMPLETE |
+| WS-C dependency selection | Exact `@lumieducation/h5p-express@11.0.46`, Express `5.2.1`, Supertest `7.3.2` pinned | Clean install + consuming graph CI #74 | DEPENDENCIES PINNED |
+| WS-C HTTP boundary | `src/lumi/local-http-server.mjs`: server-owned identity injection, editor/player/save routes, authorization hooks, official AJAX router mount, bounded JSON and safe errors | HTTP boundary tests in `test/lumi/local-http-server.test.mjs`; CI #74 | CONTRACT TESTS PASS; REAL H5P OBJECT WIRING OPEN |
+| CI test environment | Repository job now runs `npm ci` before syntax/unit/integration tests | CI #73 and #74 | FIXED |
+| WS-D archive closure | Existing validator adversarial suite covers ZIP structure, data descriptors, traversal, symlinks, ZIP64, CRC, size/ratio and malformed manifests | CI #74 baseline test suite | VALIDATOR TESTS PASS; REAL LIBRARY ARCHIVES/HASHES OPEN |
+| WS-B asset bundle | Asset list source discovery remains in place | No complete pinned asset bundle or browser load evidence yet | OPEN |
+| Browser vertical slice | No real browser E2E yet | No Playwright acceptance run | OPEN |
+| Restart persistence | Existing local object-store tests prove new-instance reads at object-store contract level only | Not yet a fresh H5P server process restart | OPEN |
+
+Important qualification: the new HTTP tests use injected API functions and a test router to verify the HTTP boundary, server-owned identity, authorization ordering and error handling. They do not yet prove that real H5PEditor/H5PPlayer instances, the real Lumi AJAX router, actual H5P library assets and a real MultiChoice package work together. Do not mark WS-C acceptance or WS-E PASS from these tests alone.
+
+CI history for this implementation slice:
+- CI #71 on `2f86496cd88b399cb125450543cd88f8e75c5d17`: SUCCESS for dependency installation and repository baseline at that point.
+- CI #72 on `ce83c0bcf997950b2933f26b0adfc1353fbfebce`: FAILED because repository tests ran without installing dependencies; this was a CI workflow defect, not a product test failure.
+- CI #73 on `56c5b6ef61cabf1d59a2f05ac5f452036d74ae51`: SUCCESS after adding `npm ci` to the repository test job.
+- CI #74 on `87611d2c95e7a44b31ab12501ada253badb2f7e2`: SUCCESS; syntax and repository tests pass, and dependency graph/SBOM job passes.
+
+## 11. Change log
+### 1.16 — 2027-01-02
+- Recorded first WS-C HTTP adapter boundary and its test suite. Explicitly distinguished boundary contract tests from real Lumi HTTP integration.
+- Added pinned `h5p-express@11.0.46`, `express@5.2.1`, and `supertest@7.3.2`; GPL-3.0-or-later review remains required for distribution.
+- Fixed CI repository job to install the pinned dependency graph before running tests. CI #74 SUCCESS on exact SHA `87611d2c95e7a44b31ab12501ada253badb2f7e2`.
+- WS-D archive closure, WS-B asset bundle, real-browser vertical slice and fresh-process H5P restart persistence remain OPEN.
+
 ### 1.15 — 2027-01-02
 - Replaced the previous broad next-steps list with an executable five-phase vertical-slice plan: WS-D archives/fixtures, WS-B assets, WS-C local HTTP integration, real-browser Playwright E2E, and fresh-process persistence.
 - Added explicit evidence requirements, security boundaries, CI sequencing, and a five-item acceptance ledger. All five remain OPEN until exact evidence exists.
