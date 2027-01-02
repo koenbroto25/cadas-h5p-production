@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/ws-d-acquire.yml"
+      - "scripts/build-multichoice-fixture.py"
+      - "test/packages/genuine-multichoice-package.integration.test.mjs"
   workflow_dispatch:
 
 permissions:
@@ -105,6 +107,13 @@ jobs:
               for item in report:
                   summary.write(f"| {item['name']} | {item['observed_version'] or item['expected_version']} | {item['archive_bytes']} | `{item['archive_sha256']}` | {item['license_metadata'] or 'not declared'} |\n")
           PY
+
+      - name: Build synthetic package and verify dependency closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/build-multichoice-fixture.py --source-dir ws-d-acquired --output ws-d-acquired/CADAS-MultiChoice-1.16.27.synthetic.h5p
+          H5P_FIXTURE_PATH=ws-d-acquired/CADAS-MultiChoice-1.16.27.synthetic.h5p node --test test/packages/genuine-multichoice-package.integration.test.mjs
 
       - name: Upload immutable acquisition evidence
         uses: actions/upload-artifact@v4
