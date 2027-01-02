@@ -124,35 +124,49 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   const useButton = selectorFrame.locator('.h5p-hub-content-type-detail button.h5p-hub-button-primary').filter({ hasText: /^Use$/ });
   await useButton.waitFor({ state: 'visible', timeout: 15000 });
   await useButton.click();
-  await page.waitForFunction(
-    () => window.__h5pEvents?.some((event) => event.type === 'editorloaded'),
-    null,
-    { timeout: 90000 }
-  );
+  const editorFrame = await waitForFrameContaining(page, 'Title', 90000);
+  assert.ok(editorFrame, 'real H5P MultiChoice editor form must render in a browser frame');
+  await editorFrame.locator('.h5peditor-form').waitFor({ state: 'visible', timeout: 15000 });
+  await editorFrame.locator('input[id^="field-extratitle"]').fill('CADAS Browser E2E');
+  await editorFrame.locator('.field-name-question [contenteditable="true"]').fill('Which number is even?');
+  const answerFields = editorFrame.locator('.field-name-text [contenteditable="true"]');
+  await answerFields.nth(0).fill('2');
+  await answerFields.nth(1).fill('3');
+  await editorFrame.locator('.field-name-correct input[type="checkbox"]').first().check();
   await page.screenshot({ path: path.join(artifactDir, 'editor-loaded.png'), fullPage: true });
-  const editorFrame = await findFrameContaining(page, 'Which number is even?');
-  assert.ok(editorFrame, 'real H5P editor form must render the MultiChoice question in a browser frame');
 
+  const createSave = page.waitForResponse((response) =>
+    response.url().endsWith('/api/editor') &&
+    response.request().method() === 'POST' &&
+    response.status() === 201,
+    { timeout: 30000 }
+  );
   await page.getByRole('button', { name: 'Save' }).click();
-  await page.waitForFunction(() => window.__h5pEvents?.some((event) => event.type === 'saved'), null, { timeout: 30000 });
-  const createdId = await page.evaluate(() => window.__h5pSavedId);
+  const createSaveResponse = await createSave;
+  const createSaveBody = await createSaveResponse.json();
+  const createdId = createSaveBody.contentId;
   assert.ok(typeof createdId === 'string' && createdId.length > 0);
   assert.notEqual(createdId, seedId, 'browser Create must allocate a new content ID');
 
   // Open the just-created content in a fresh browser page and save it again.
   await page.goto(server.baseUrl + '/__test/editor?contentId=' + encodeURIComponent(createdId));
-  await page.waitForFunction(() => window.__h5pEvents?.some((event) => event.type === 'editorloaded'), { timeout: 90000 });
-  const editFrame = await findFrameContaining(page, 'Which number is even?');
+  const editFrame = await waitForFrameContaining(page, 'Title', 90000);
   assert.ok(editFrame, 'existing content must reload in the real editor');
+  await editFrame.locator('.h5peditor-form').waitFor({ state: 'visible', timeout: 15000 });
+  assert.equal(await editFrame.locator('.field-name-question [contenteditable="true"]').innerText(), 'Which number is even?');
+  const editSave = page.waitForResponse((response) =>
+    response.url().endsWith('/api/editor/' + encodeURIComponent(createdId)) &&
+    response.request().method() === 'POST' &&
+    response.status() === 200,
+    { timeout: 30000 }
+  );
   await page.getByRole('button', { name: 'Save' }).click();
-  await page.waitForFunction(() => window.__h5pEvents?.some((event) => event.type === 'saved'), { timeout: 30000 });
-  assert.equal(await page.evaluate(() => window.__h5pSavedId), createdId);
+  await editSave;
 
   // Preview/Play using the actual Lumi player web component.
   await page.goto(server.baseUrl + '/__test/player?contentId=' + encodeURIComponent(createdId));
-  await page.waitForFunction(() => window.__h5pEvents?.some((event) => event.type === 'initialized'), null, { timeout: 90000 });
+  const playerFrame = await waitForFrameContaining(page, 'Which number is even?', 90000);
   await page.screenshot({ path: path.join(artifactDir, 'player-initialized.png'), fullPage: true });
-  const playerFrame = await findFrameContaining(page, 'Which number is even?');
   assert.ok(playerFrame, 'H5P MultiChoice activity must render in the browser player');
 
   await playerFrame.getByText('2', { exact: true }).click();
