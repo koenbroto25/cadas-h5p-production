@@ -1,7 +1,7 @@
 # WS-D — Multiple Choice Library and Package Closure
 
 Date: 2027-01-02  
-Status: ROOT + EIGHT DEPENDENCY SOURCE COMMITS PINNED / ARCHIVE CLOSURE OPEN
+Status: SOURCE CANDIDATES PINNED / DISTRIBUTABLE ARCHIVE ACQUISITION BLOCKED
 
 ## Root library provenance
 Repository: `https://github.com/h5p/h5p-multi-choice`  
@@ -43,12 +43,18 @@ These are current observed source candidates, not a declaration that the latest 
 - Read recursive dependency declarations for Question, JoubelUI, Components and RangeList.
 - Kept missing dependencies and missing license metadata explicit; no inferred licenses.
 
+## Execution attempt and evidence — 2027-01-02
+- Rechecked the pinned source-candidate table and validator implementation. The repository contains no distributable `.h5p`/library archive fixture or archive-byte manifest to validate.
+- Attempted direct retrieval of pinned GitHub codeload archives from the execution environment; outbound DNS/network access was unavailable (`Temporary failure in name resolution`). No archive bytes were obtained, so no SHA-256 values can responsibly be recorded.
+- GitHub source-file access can verify text metadata and source refs, but it does not provide archive bytes through the available file-reading action. Source commit IDs are not archive hashes.
+- The current validator unit suite proves ZIP defensive parsing behavior only. It does not prove a genuine H5P.MultiChoice package passes validation or that its dependency closure is complete.
+
 ## Remaining actions
-1. Resolve FontAwesome 4.5 and jQuery.ui 1.10 sources and recursive edges.
-2. Confirm selected versions are compatible with root MultiChoice and Lumi 11.0.46 Core/Editor.
-3. Obtain exact distributable archive for every selected library; calculate SHA-256 from bytes.
-4. Verify each archive's internal metadata, scripts, semantics, assets, license text and notices.
-5. Build synthetic valid .h5p fixture and adversarial package fixtures; verify safe import/export and no execution during validation.
+1. Obtain exact distributable archives for every selected library from official pinned sources in a network-enabled, auditable acquisition step.
+2. Calculate SHA-256 from the downloaded archive bytes and record archive URL/source, filename, byte length, source ref, library version and license evidence.
+3. Inspect exact library.json and license/notice contents from each acquired archive; resolve all recursive runtime/editor dependencies, including FontAwesome and jQuery.ui.
+4. Verify selected versions against H5P.MultiChoice 1.16.27 and Lumi 11.0.46 Core/Editor; do not infer compatibility from minimum version declarations alone.
+5. Build synthetic valid `.h5p` fixture and adversarial package fixtures; run safe import/export and prove no package code executes during validation.
 
 ## Acceptance
-Complete immutable artifact manifest (source, commit/tag, archive filename, SHA-256, license, dependency edges) and passing round-trip/adversarial tests. WS-D remains OPEN until all dependencies and archive hashes are resolved.
+Complete immutable artifact manifest (source, commit/tag, archive filename, SHA-256, license, dependency edges) and passing round-trip/adversarial tests. WS-D remains OPEN. The required archive bytes were not accessible in this execution environment; this is a concrete blocker, not a PASS.
