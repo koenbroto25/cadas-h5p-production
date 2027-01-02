@@ -1,7 +1,7 @@
 # WS-D — Multiple Choice Library and Package Closure
 
 Date: 2027-01-02  
-Status: ROOT + SIX DEPENDENCY SOURCE COMMITS PINNED / ARCHIVE CLOSURE OPEN
+Status: ROOT + SEVEN DEPENDENCY SOURCE COMMITS PINNED / ARCHIVE CLOSURE OPEN
 
 ## Root library provenance
 Repository: `https://github.com/h5p/h5p-multi-choice`  
@@ -23,6 +23,7 @@ The dependency declarations in the pinned root metadata and recursively inspecte
 | H5P.Transition | 1.0 | 1.0.4 | h5p/h5p-transition | `ee4941848f935d380c4e6be3a718c6e758efd688` | Not declared in library.json |
 | H5P.FontIcons | 1.0 | 1.0.6 | h5p/h5p-font-icons | `316028634ddcda542ac9f5a8a9eda2b9ad1d22d9` | Not declared in library.json |
 | H5PEditor.RangeList | 1.0 | 1.0.13 | h5p/h5p-editor-range-list | `3f8910b290cc5efa6dacbfb081a478524aa3f18d` | MIT |
+| H5PEditor.ShowWhen | 1.0 | 1.0.9 | h5p/h5p-editor-show-when | `93678737300e084cb9390a691d3e1ad4e793fbaa` | MIT |
 
 These are current observed source candidates, not a declaration that the latest patch is compatible with every runtime or editor combination. The exact selected archive and hash must be verified before acceptance.
 
@@ -31,18 +32,18 @@ These are current observed source candidates, not a declaration that the latest 
 - H5P.Question 1.5.57 -> FontAwesome 4.5, H5P.JoubelUI 1.3, H5P.Components 1.0.
 - H5P.JoubelUI 1.3.46 -> FontAwesome 4.5, H5P.Transition 1.0, H5P.FontIcons 1.0.
 - H5P.Components 1.0.102 -> jQuery.ui 1.10.
-- H5PEditor.ShowWhen 1.0 is still unresolved.
+- H5PEditor.ShowWhen source is pinned at `93678737300e084cb9390a691d3e1ad4e793fbaa`; `library.json` identifies version 1.0.9 and MIT.
 - H5PEditor.RangeList 1.0.13 declares H5PEditor.TableList 1.0; this introduces another editor dependency requiring recursive resolution.
 - FontAwesome and jQuery.ui source/archive provenance are not yet established.
 
 ## Completed this session
 - Pinned root MultiChoice source commit and verified its library metadata and MIT README license.
-- Resolved immutable source commits and exact library.json versions for six dependency repositories.
+- Resolved immutable source commits and exact library.json versions for seven dependency repositories, including H5PEditor.ShowWhen 1.0.9.
 - Read recursive dependency declarations for Question, JoubelUI, Components and RangeList.
 - Kept missing dependencies and missing license metadata explicit; no inferred licenses.
 
 ## Remaining actions
-1. Resolve H5PEditor.ShowWhen, H5PEditor.TableList, FontAwesome 4.5 and jQuery.ui 1.10 sources and recursive edges.
+1. Resolve H5PEditor.TableList, FontAwesome 4.5 and jQuery.ui 1.10 sources and recursive edges.
 2. Confirm selected versions are compatible with root MultiChoice and Lumi 11.0.46 Core/Editor.
 3. Obtain exact distributable archive for every selected library; calculate SHA-256 from bytes.
 4. Verify each archive's internal metadata, scripts, semantics, assets, license text and notices.

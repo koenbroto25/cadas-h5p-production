@@ -83,10 +83,10 @@ Research, API mapping, license review and test design can proceed in parallel. C
 **Exit:** HTTP integration tests, authorization/negative tests and browser callback integration pass.
 
 ### WS-D — Multiple Choice library closure (HP3/HP4)
-**Status:** root + six dependency source commits pinned; archive/dependency closure OPEN.
+**Status:** root + seven dependency source commits pinned; archive/dependency closure OPEN.
 - Root H5P.MultiChoice 1.16.27 source commit: `d9c8cd3077a1728b65802ea037a085d1ec369b66`.
-- Dependency source candidates: H5P.JoubelUI 1.3.46 (`d056c368743df6782f86e1800a1ebdcf061e897c`); H5P.Question 1.5.57 (`bd6116ecbb685fd8d33e18eb883d5e16a1140fe5`); H5P.Components 1.0.102 (`af93dd77629d7baa68049d680f5181167b3c763b`); H5P.Transition 1.0.4 (`ee4941848f935d380c4e6be3a718c6e758efd688`); H5P.FontIcons 1.0.6 (`316028634ddcda542ac9f5a8a9eda2b9ad1d22d9`); H5PEditor.RangeList 1.0.13 (`3f8910b290cc5efa6dacbfb081a478524aa3f18d`).
-- Missing source closure: H5PEditor.ShowWhen, H5PEditor.TableList, FontAwesome 4.5 and jQuery.ui 1.10.
+- Dependency source candidates: H5P.JoubelUI 1.3.46 (`d056c368743df6782f86e1800a1ebdcf061e897c`); H5P.Question 1.5.57 (`bd6116ecbb685fd8d33e18eb883d5e16a1140fe5`); H5P.Components 1.0.102 (`af93dd77629d7baa68049d680f5181167b3c763b`); H5P.Transition 1.0.4 (`ee4941848f935d380c4e6be3a718c6e758efd688`); H5P.FontIcons 1.0.6 (`316028634ddcda542ac9f5a8a9eda2b9ad1d22d9`); H5PEditor.RangeList 1.0.13 (`3f8910b290cc5efa6dacbfb081a478524aa3f18d`); H5PEditor.ShowWhen 1.0.9 (`93678737300e084cb9390a691d3e1ad4e793fbaa`).
+- Missing source closure: H5PEditor.TableList, FontAwesome 4.5 and jQuery.ui 1.10.
 - Candidate source commits are not archive hashes, compatibility certification, or complete provenance.
 - Resolve recursive deps, select compatible patch versions, pin archives, SHA-256, license/notices and build synthetic valid/adversarial fixtures.
 **Exit:** complete immutable archive manifest and passing round-trip/adversarial tests.
@@ -107,7 +107,7 @@ Exact-SHA CI, browser E2E, valid/adversarial corpus, SBOM/license/advisory revie
 | WS-A | 107-component npm SBOM and install-hook inventory reviewed; two GPL direct deps identified | TECHNICAL REVIEW CONFIRMED | Owner/counsel decision; notices |
 | WS-B | Exact Lumi 11.0.46 webcomponent and server APIs inspected | API DISCOVERY PASS | Pin Core/Editor assets; browser test |
 | WS-C | H5PEditor/H5PPlayer/H5PAjaxEndpoint methods and route contracts inspected | CONTRACT DISCOVERY PASS | Implement local HTTP adapter |
-| WS-D | Root and six dependency source commits/version metadata pinned; recursive edges partially inspected | SOURCE DISCOVERY PARTIAL | Resolve four missing nodes, archives, hashes and licenses |
+| WS-D | Root and seven dependency source commits/version metadata pinned; recursive edges partially inspected | SOURCE DISCOVERY PARTIAL | Resolve three missing nodes, archives, hashes and licenses |
 
 Detailed evidence:
 - `docs/workstreams/WS-A-LICENSE-SUPPLY-CHAIN.md`
@@ -125,6 +125,11 @@ Detailed evidence:
 7. Implement WS-F; then HP8. No deploy/provisioning without explicit approval.
 
 ## 8. Change log
+### 1.10 — 2027-01-02
+- Recorded CI #62 SUCCESS and its child evidence HEAD.
+- Added H5PEditor.ShowWhen 1.0.9 immutable source commit and MIT metadata to WS-D; remaining unresolved nodes are TableList, FontAwesome and jQuery.ui.
+- Kept archive SHA-256 and recursive closure explicitly open.
+
 ### 1.9 — 2027-01-02
 - Recorded CI #61 SUCCESS and evidence child HEAD.
 - Extended WS-D source provenance to six dependency candidates and recursive dependency edges; explicitly listed unresolved dependencies and archive/hash/license gaps.
