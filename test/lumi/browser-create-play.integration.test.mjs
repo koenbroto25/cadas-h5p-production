@@ -23,18 +23,35 @@ async function startServer(dataDir) {
   let stderr = '';
   child.stderr.setEncoding('utf8');
   child.stderr.on('data', (chunk) => { stderr += chunk; });
-  const port = await new Promise((resolve, reject) => {
-    let output = '';
-    const timeout = setTimeout(() => reject(new Error('Browser test server startup timed out. ' + stderr)), 30000);
-    child.once('error', (error) => { clearTimeout(timeout); reject(error); });
-    child.once('exit', (code) => { clearTimeout(timeout); reject(new Error('Browser test server exited (code ' + code + '). ' + stderr)); });
-    child.stdout.setEncoding('utf8');
-    child.stdout.on('data', (chunk) => {
-      output += chunk;
-      const match = output.match(/READY:(\\d+)/);
-      if (match) { clearTimeout(timeout); resolve(Number(match[1])); }
+  let port;
+  try {
+    port = await new Promise((resolve, reject) => {
+      let output = '';
+      const timeout = setTimeout(() => {
+        reject(new Error('Browser test server startup timed out. stdout=' + output + ' stderr=' + stderr));
+      }, 30000);
+      child.once('error', (error) => { clearTimeout(timeout); reject(error); });
+      child.once('exit', (code, signal) => {
+        clearTimeout(timeout);
+        reject(new Error('Browser test server exited (code ' + code + ', signal ' + signal + '). stdout=' + output + ' stderr=' + stderr));
+      });
+      child.stdout.setEncoding('utf8');
+      child.stdout.on('data', (chunk) => {
+        output += chunk;
+        const match = output.match(/READY:(\d+)/);
+        if (match) { clearTimeout(timeout); resolve(Number(match[1])); }
+      });
     });
-  });
+  } catch (error) {
+    if (child.exitCode === null && child.signalCode === null) {
+      child.kill('SIGTERM');
+      await new Promise((resolve) => {
+        const forceKill = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 5000);
+        child.once('exit', () => { clearTimeout(forceKill); resolve(); });
+      });
+    }
+    throw error;
+  }
   return { child, baseUrl: 'http://127.0.0.1:' + port };
 }
 
