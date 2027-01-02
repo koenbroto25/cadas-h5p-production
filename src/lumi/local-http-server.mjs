@@ -15,7 +15,8 @@ function validateContentId(value) {
   return value;
 }
 
-function sendError(res, error) {
+function sendError(res, error, onError) {
+  onError?.(error);
   const status = Number.isInteger(error?.statusCode) && error.statusCode >= 400 && error.statusCode < 500
     ? error.statusCode
     : error?.code === 'FORBIDDEN' ? 403
@@ -105,7 +106,7 @@ export function createLocalH5pHttpApp({
       const model = await api.loadEditorModel(contentId, serverUser);
       if (!isRecord(model)) throw new Error('Invalid editor model from Lumi.');
       res.json(model);
-    } catch (error) { sendError(res, error); }
+    } catch (error) { sendError(res, error, onError); }
   };
 
   app.get('/api/editor', (_req, res) => loadEditor(undefined, res));
@@ -118,7 +119,7 @@ export function createLocalH5pHttpApp({
       if (!isRecord(result) || typeof result.contentId !== 'string') throw new Error('Invalid save result from Lumi.');
       validateContentId(result.contentId);
       res.status(201).json(result);
-    } catch (error) { sendError(res, error); }
+    } catch (error) { sendError(res, error, onError); }
   });
 
   app.post('/api/editor/:contentId', async (req, res) => {
@@ -137,7 +138,7 @@ export function createLocalH5pHttpApp({
       }
       validateContentId(result.contentId);
       res.status(isCreate ? 201 : 200).json(result);
-    } catch (error) { sendError(res, error); }
+    } catch (error) { sendError(res, error, onError); }
   });
 
   app.get('/api/player/:contentId', async (req, res) => {
@@ -147,7 +148,7 @@ export function createLocalH5pHttpApp({
       const model = await api.loadPlayerModel(contentId, serverUser);
       if (!isRecord(model)) throw new Error('Invalid player model from Lumi.');
       res.json(model);
-    } catch (error) { sendError(res, error); }
+    } catch (error) { sendError(res, error, onError); }
   });
 
   // The official Lumi router expects req.user and req.t. Its file routes are
@@ -155,7 +156,7 @@ export function createLocalH5pHttpApp({
   app.use('/h5p', ajaxRouter(editor, corePath, editorPath));
   app.use((error, _req, res, _next) => {
     onError?.(error);
-    sendError(res, error);
+    sendError(res, error, onError);
   });
   return app;
 }
