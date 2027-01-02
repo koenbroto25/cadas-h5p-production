@@ -114,7 +114,7 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   // already-installed MultiChoice library through the actual browser UI.
   const selectorFrame = await waitForFrameContaining(page, 'Multiple Choice');
   assert.ok(selectorFrame, 'new editor must show the installed content-type selector');
-  await selectorFrame.getByRole('button', { name: 'Details' }).click();
+  await selectorFrame.getByRole('button', { name: 'Details', exact: true }).click();
   await page.screenshot({ path: path.join(artifactDir, 'content-type-details.png'), fullPage: true });
   const detailButtons = await selectorFrame.locator('button').allTextContents();
   console.log('H5P_CONTENT_TYPE_DETAIL_BUTTONS=' + JSON.stringify(detailButtons));
