@@ -20,6 +20,7 @@ function makeApp(overrides = {}) {
   const ajaxRouter = () => {
     const router = express.Router();
     router.get('/probe', (req, res) => res.json({ userId: req.user.id, translation: req.t('probe') }));
+    router.post('/form-probe', (req, res) => res.json(req.body));
     router.post('/upload-probe', (req, res) => res.json({
       userId: req.user.id,
       fileName: req.files?.file?.name,
@@ -83,6 +84,16 @@ test('rejects malformed IDs and save payloads', async () => {
   assert.equal((await request(app).get('/api/player/../escape')).status, 404);
   assert.equal((await request(app).get('/api/player/x')).status, 400);
   assert.equal((await request(app).post('/api/editor').send({ params: {} })).status, 400);
+});
+
+test('official Lumi AJAX router parses bracketed URL-encoded arrays', async () => {
+  const { app } = makeApp();
+  const response = await request(app)
+    .post('/h5p/form-probe')
+    .type('form')
+    .send('libraries%5B%5D=H5P.MultiChoice+1.16&libraries%5B%5D=H5P.Image+1.1');
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body, { libraries: ['H5P.MultiChoice 1.16', 'H5P.Image 1.1'] });
 });
 
 test('official AJAX router receives server-injected user and translator', async () => {

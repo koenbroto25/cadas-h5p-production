@@ -82,7 +82,7 @@ export function createLocalH5pHttpApp({
   // this parser the Lumi router receives an empty req.body and rejects valid
   // browser requests as malformed-request. Multipart uploads remain handled
   // by express-fileupload below.
-  app.use('/h5p', express.urlencoded({ extended: false, limit: '256kb', parameterLimit: 128 }));
+  app.use('/h5p', express.urlencoded({ extended: true, limit: '256kb', parameterLimit: 128 }));
   // Lumi's official AJAX controller reads multipart uploads from req.files.
   // Keep uploads on disk, bounded, and automatically cleaned after the response.
   app.use('/h5p', fileUpload({
