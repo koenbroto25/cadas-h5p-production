@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.24
+- Versi: 1.25
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -26,6 +26,54 @@
 8. Jangan meminta genuine Lumi exports sebelum Tutor workflow siap dan disetujui; gunakan synthetic fixtures.
 9. Jangan salin upstream node_modules/demo config.
 10. Tidak ada PASS tanpa evidence dan CI exact-SHA bila ada code changes.
+
+## 2A. Status otoritatif terkini — 2027-01-02 (v1.25)
+
+Bagian ini menjadi acuan status terbaru dan menggantikan status lama yang masih tertinggal pada bagian historis di bawah. Catatan versi lama dipertahankan sebagai audit trail, bukan status berjalan.
+
+### Baseline terkini
+- WS-D / Paket 3: **PASS (bounded acceptance)**. Sebelas archive sumber H5P dipin pada commit immutable, hash SHA-256 byte archive tercatat, 13 dependency edges terselesaikan, dan fixture sintetis MultiChoice berhasil dibangun serta divalidasi.
+- Fixture final: `CADAS-MultiChoice-1.16.27.synthetic.h5p`, 5,884,154 bytes, 386 ZIP entries, SHA-256 `60f60e6ba624afd59e693a11e01a5f50ed5ce6d01c94f865f0731dc924862d37`.
+- CI #112: **SUCCESS**, run `53308277989`, exact SHA `fe2b176a940dfbb4a293afa7d3376344f77a3c77`. Current main HEAD setelah evidence child commit: `3b6952cf603decd660432d2ef2992d99da97a212`.
+- Acquisition workflow run `53308135110`: SUCCESS; artifact ID `18469479502`. Evidence manifests: `docs/evidence/hp1/ws-d-multichoice-archive-manifest.json` dan `docs/evidence/hp1/ws-d-multichoice-package-evidence.json`.
+- Hasil WS-D tidak membuktikan browser rendering, editor authoring interaktif, H5P AJAX end-to-end, content persistence, restart, atau production readiness.
+
+### Gate status terkini
+| Gate | Status terkini | Batas bukti / syarat berikut |
+|---|---|---|
+| HP0 Validator/storage contracts | PARTIAL PASS | Validator dan kontrak storage teruji; belum berarti H5P lifecycle end-to-end |
+| HP1 Lumi package/runtime | IN PROGRESS | WS-D archive closure lulus; WS-B Core/Editor asset bundle dan browser execution masih terbuka |
+| HP2 CADAS server adapter | PARTIAL PASS | Runtime factory, API bridge, HTTP boundary dan integration contract tests ada; real Lumi HTTP/content lifecycle belum lengkap |
+| HP3 Library management | PASS — WS-D bounded | 11 archive, hash, closure, manifest dan synthetic package tervalidasi |
+| HP4 Package interoperability | PARTIAL | Synthetic package lolos validator; import/export round-trip dan adversarial corpus penuh masih perlu dibuktikan |
+| HP5 Persistence/versioning | PARTIAL | Local filesystem/runtime tersedia; save-load lewat real server dan fresh-process restart belum lulus |
+| HP6 Authoring workflow | NOT STARTED | Draft sampai publish/withdraw dan audit |
+| HP7 Isolation/security | BLOCKED | Isolated registrable origin, CSP, cookie isolation, grant/revocation dan abuse tests |
+| HP8 Production acceptance | NOT STARTED | Semua gate, legal, browser, security, performance, recovery, accessibility dan runbook |
+
+### Status workstream terkini
+- **WS-A — Supply chain/legal:** dependency inventory/SBOM dan library license evidence tersedia. Keputusan distribusi untuk dependency GPL-3.0-or-later dan kewajiban notices/source masih OPEN; bukan legal clearance.
+- **WS-B — Core/Editor assets:** OPEN. Selanjutnya pin dan hash semua Core/Editor assets sesuai asset lists Lumi 11.0.46, cocokkan Core API 1.28/editor compatibility, lalu uji pemuatan browser. Jangan mulai browser E2E sebelum bundle lengkap.
+- **WS-C — Server adapter:** PARTIAL. Runtime factory `src/lumi/local-runtime.mjs`, HTTP boundary, API bridge dan real-object contract tests telah dibuat. Paket 2 membuktikan boundary dan callback model contract; belum membuktikan real content save/storage, complete Core AJAX asset delivery, browser activity rendering atau persistence.
+- **WS-D — MultiChoice closure:** PASS untuk archive acquisition, recursive dependency closure, deterministic synthetic package dan production validator integration test. Tidak mengklaim browser compatibility.
+- **WS-E — Vertical slice/persistence:** OPEN; menunggu WS-B assets dan penyelesaian WS-C real HTTP flow. Target Create → Edit → Save → Reload → Preview → Play, lalu restart process.
+- **WS-F — Workflow/isolation:** NOT STARTED / BLOCKED by HP7 design and origin boundary.
+
+### Rencana eksekusi yang berlaku mulai v1.25
+1. **WS-B asset closure:** pin Core API 1.28-compatible H5P Core dan Editor asset source/release yang cocok dengan Lumi 11.0.46; unduh dari immutable refs, catat provenance, byte size, SHA-256, license/notices; buat deterministic asset manifest dan CI checks.
+2. **WS-C real HTTP completion:** gunakan runtime factory yang sudah ada; sambungkan real H5PEditor/H5PPlayer + official AJAX router + local filesystem; lengkapi route/asset/range handling dan real-object HTTP tests untuk create/load/save/player/AJAX serta auth/negative cases.
+3. **WS-E browser vertical slice:** setelah langkah 1–2 pass, jalankan Playwright/Chromium terhadap real Lumi Web Components, pinned assets dan fixture MultiChoice; buktikan Create → Edit → Save → Reload → Preview → Play, lifecycle events, rendered activity, answer feedback dan xAPI/score.
+4. **WS-E restart persistence:** matikan server pertama, jalankan proses baru pada filesystem root yang sama, lalu buktikan editor/player reload, ID/metadata/params/library/checksum tetap konsisten; uji corrupt/missing/conflict.
+5. **WS-A legal/notices paralel sebagai research-only:** siapkan notices untuk exact shipped graph dan minta keputusan owner/counsel tentang GPL obligations sebelum redistribusi/release. Ini tidak boleh menghambat engineering local-only PoC, tetapi tetap release blocker.
+6. **WS-F + HP7:** baru setelah vertical slice lokal lulus, rancang draft/validate/review/approve/publish/withdraw dan isolated-origin controls. Active content tetap fail-closed pada authenticated LMS origin.
+7. **HP8 release acceptance:** security, performance/resource limits, recovery, accessibility, SBOM/advisory review, runbook dan explicit approval. Tidak ada deploy/provisioning tanpa izin.
+
+### Aturan efisiensi dan commit
+- Kerjakan read-only research, source/API mapping, asset inventory dan test design secara paralel.
+- Commit ke `main` tetap serial: satu commit → CI exact-SHA terminal → lanjut commit berikutnya. Perbarui roadmap setelah setiap paket selesai.
+- Jangan mengulang WS-D kecuali ada perubahan dependency graph atau temuan baru.
+- Jangan mengerjakan AI/batch authoring sebelum satu activity lulus HP1–HP8.
+- Semua PoC memakai synthetic content dan local filesystem. Tidak meminta Lumi export asli, tidak menyentuh Production DB, tidak deploy Vercel, tidak mengubah domain/secret/provisioning tanpa izin.
 
 ## 3. Baseline dan CI
 - Direct dependencies: `@lumieducation/h5p-server@11.0.46`, `@lumieducation/h5p-webcomponents@11.0.46`; override `underscore@1.13.8`.
