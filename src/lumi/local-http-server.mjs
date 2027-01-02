@@ -1,5 +1,5 @@
 import express from 'express';
-import h5pAjaxExpressRouter from '@lumieducation/h5p-express';
+import { h5pAjaxExpressRouter } from '@lumieducation/h5p-express';
 
 const CONTENT_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{2,79}$/;
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
