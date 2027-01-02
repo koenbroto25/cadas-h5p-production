@@ -133,3 +133,8 @@ The latest real HTTP run passed:
 - Official AJAX library metadata lookup.
 
 The next assertion reached the CADAS save endpoint but returned 500 because the integration test incorrectly read the main library identifier from `content/content.json`. In the H5P package contract, the main library is `h5p.json.mainLibrary`; `content/content.json` contains metadata and parameters. The test now uses the correct authoritative field. This is a test fixture correction, not a server validation bypass. Save/reload/player/range/restart remain OPEN until a passing exact-SHA run.
+
+
+## Paket 3 — H5P main-library identifier contract corrected (2027-01-02)
+
+The official upload action now succeeds, and the real save endpoint is reached. The next integration failure showed that `h5p.json.mainLibrary` contains only the machine name (for example `H5P.MultiChoice`), while Lumi's save API requires the full ubername including major/minor version. The integration test now derives the exact ubername from the matching `preloadedDependencies` entry. No version is guessed or hardcoded. Save/reload/player/range/restart remain OPEN pending the next exact-SHA CI result.
