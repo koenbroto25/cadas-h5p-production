@@ -1,7 +1,7 @@
 # WS-D — Multiple Choice Library and Package Closure
 
 Date: 2027-01-02  
-Status: SOURCE CANDIDATES PINNED / DISTRIBUTABLE ARCHIVE ACQUISITION BLOCKED
+Status: SOURCE CANDIDATES PINNED / ACQUISITION WORKFLOW ADDED / ARCHIVE EVIDENCE NOT YET PRODUCED
 
 ## Root library provenance
 Repository: `https://github.com/h5p/h5p-multi-choice`  
@@ -58,3 +58,14 @@ These are current observed source candidates, not a declaration that the latest 
 
 ## Acceptance
 Complete immutable artifact manifest (source, commit/tag, archive filename, SHA-256, license, dependency edges) and passing round-trip/adversarial tests. WS-D remains OPEN. The required archive bytes were not accessible in this execution environment; this is a concrete blocker, not a PASS.
+
+
+## Acquisition automation update — 2027-01-02 (Paket 3 execution)
+- Added `.github/workflows/ws-d-acquire.yml` to retrieve pinned GitHub source archives on a GitHub Actions runner, inspect each extracted `library.json` and license/notice file, compute SHA-256 from the downloaded archive bytes, and upload the acquisition bundle as a workflow artifact.
+- The first workflow run failed because two historical source repository slugs (`h5p/h5p-font-awesome` and `h5p/h5p-jquery-ui`) return 404. These two dependencies are explicitly marked unresolved rather than silently omitted from the closure.
+- A subsequent run exposed a Python syntax error in the unresolved-dependency report; that syntax was corrected in commit `d54f124451f0ca6acbb1c14b9b1e2e3426949e91`. CI #96 (run `53306564939`) is SUCCESS for repository baseline/tests. The archive-acquisition workflow has not yet produced a successful manifest/artifact on the corrected revision.
+- The acquisition workflow currently covers nine pinned H5P library repositories; this is not yet a complete runtime/editor dependency closure because FontAwesome and jQuery.ui remain unresolved.
+- No archive SHA-256, byte count, distributable `.h5p` fixture, valid package round-trip, or adversarial package acceptance is claimed in this update.
+
+## Current Paket 3 decision
+**NOT COMPLETE — acquisition automation exists, evidence generation and package acceptance remain OPEN.** Next execution must resolve the two exact upstream repository/archive sources, run acquisition to success, retain the generated manifest and archive evidence, construct a synthetic valid MultiChoice package with complete runtime/editor closure, then pass genuine-package round-trip and adversarial tests.
