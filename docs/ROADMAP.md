@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.17
+- Versi: 1.20
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -222,7 +222,7 @@ CI history for this implementation slice:
 - CI #73 on `56c5b6ef61cabf1d59a2f05ac5f452036d74ae51`: SUCCESS after adding `npm ci` to the repository test job.
 - CI #74 on `87611d2c95e7a44b31ab12501ada253badb2f7e2`: SUCCESS; syntax and repository tests pass, and dependency graph/SBOM job passes.
 
-## 11. Current execution update — 2027-01-02 (v1.19)
+## 11. Current execution update — 2027-01-02 (v1.20)
 
 ### Paket 1 — Runtime factory Lumi
 
@@ -233,23 +233,24 @@ CI history for this implementation slice:
 | Permission system sintetis eksplisit | Memeriksa ID synthetic user pada operasi content/user data/temp/general | IMPLEMENTED, LOCAL POC ONLY |
 | HTTP/API composition | Factory mengembalikan app, api, config, editor, player, paths dan user; app memasang router resmi Lumi | IMPLEMENTED |
 | Save callback boundary | Mengizinkan library string/objek; endpoint mengenali sentinel `new`/`undefined`; CI #81 SUCCESS | CONTRACT FIX IMPLEMENTED |
-| Syntax gate | `npm run check` sekarang mencakup `src/lumi/local-runtime.mjs` | COMMITTED; CI #83 IN PROGRESS |
-| Runtime construction test | Belum ada tes yang menginisialisasi factory dengan asset path lokal yang valid dan membaca model dari objek nyata | OPEN |
+| Syntax gate | `npm run check` mencakup `src/lumi/local-runtime.mjs`; CI #83 SUCCESS | PASS |
+| Runtime construction test | `test/lumi/local-runtime.test.mjs` menginisialisasi factory, memverifikasi objek editor/player Lumi nyata, satu root filesystem dan wiring API/app; CI #86 SUCCESS | PASS FOR PAKET 1 |
 
-**Paket 1 assessment:** implementasi kode dan wiring sesuai empat butir rancangan telah dibuat. Belum boleh dinyatakan lulus acceptance penuh karena factory belum dibuktikan berhasil diinisialisasi melalui integration test dengan filesystem dan asset yang valid. Paket 1 berstatus **IMPLEMENTED / VERIFICATION OPEN** sampai tes tersebut tersedia dan lulus.
+**Paket 1 assessment:** **PASS — Runtime factory Lumi selesai.** Empat butir Paket 1 telah diimplementasikan dan construction test dengan objek Lumi nyata lulus di CI #86. Ini menutup Paket 1 sesuai lingkupnya: konfigurasi, filesystem storage, explicit synthetic-user permission system, dan composition ke API bridge/HTTP app. Ini tidak menutup Paket 2: endpoint HTTP real-content flow, save/reload/player/AJAX, browser E2E atau persistence restart tetap OPEN.
 
 ### CI dan commit paket 1
 - CI #79 SUCCESS pada `83e6c76766040d0e7a5c18818388be10c9042c58` (factory dibuat; saat itu belum masuk syntax check).
 - CI #80 SUCCESS pada roadmap `4a50f5617ece53ca80e2c74569512893a1ea8461`.
 - CI #81 SUCCESS pada `c3fc0bece79973dac493e6941b69b37c953e7d1c` (save boundary menerima library string/object dan create sentinel).
 - CI #82 SUCCESS pada dokumentasi WS-D `e28a975422130aa87a9083e0e600e5eb8920071b`.
-- CI #83 untuk `34cedda7883f396780df8a69b9ec86fab05c4dc1` sedang berjalan; perubahan commit ini menambahkan syntax check untuk factory.
+- CI #83 SUCCESS pada `34cedda7883f396780df8a69b9ec86fab05c4dc1` (run `53288581166`); factory masuk syntax check.
+- CI #85 FAILED pada `7b45da8a85ff232dbe9a0c6c02be9590321ed483` karena test menemukan default import `h5pAjaxExpressRouter` tidak valid.
+- Perbaikan named export pada `9276c3a8414b8b0acc47bdab15ead90b151b0aee`; CI #86 SUCCESS (run `53289083779`). Test menginisialisasi factory dan memverifikasi objek Lumi nyata, direktori filesystem dan wiring.
 
 ### Langkah berikutnya
-1. Tunggu CI #83 terminal.
-2. Tambahkan test yang benar-benar menginisialisasi runtime factory dengan asset directories fixture lokal, memverifikasi storage root dan API/model; bila Lumi membutuhkan asset yang tidak tersedia, dokumentasikan prasyarat/fixture yang diperlukan dan jangan mock instance Lumi pada acceptance test.
-3. Jalankan CI exact-SHA. Setelah itu Paket 1 dapat ditutup hanya bila konstruktor nyata dan direktori filesystem terbukti berfungsi.
-4. Lanjut ke Paket 2: HTTP integration terhadap objek Lumi nyata. Paket 3 (library archive closure) dan Paket 4 (Core/Editor assets) adalah tahapan terpisah.
+1. **Paket 1 ditutup — PASS** berdasarkan CI #86 dan real-object construction test.
+2. Lanjut Paket 2: HTTP integration terhadap objek Lumi nyata untuk create/load/save/reload/player/AJAX, permission denials dan malformed/missing files.
+3. Paket 3 (library archive closure) dan Paket 4 (Core/Editor assets) tetap workstream terpisah dan menjadi prasyarat browser E2E.
 
 ## 11A. Historical snapshot — v1.17
 
@@ -280,12 +281,12 @@ The latest implementation commits are:
 7. **Update roadmap and CI evidence:** only mark each gate PASS when its exact acceptance suite succeeds on exact SHA. Keep production deployment blocked pending isolation and legal review.
 
 ### Change log
-### 1.19 — 2027-01-02
-- Mengklarifikasi bahwa Paket 1 pada rencana enam paket berarti runtime factory Lumi (bukan WS-D archive closure).
-- Mencatat empat komponen Paket 1 sebagai implemented: factory dengan H5PConfig/fs/H5PPlayer, direktori filesystem tunggal, explicit synthetic-user permissions, dan composition dengan API + local HTTP app.
-- Memasukkan `src/lumi/local-runtime.mjs` ke `npm run check`; commit `34cedda7883f396780df8a69b9ec86fab05c4dc1`; CI #83 masih in progress saat roadmap ditulis.
-- Menandai Paket 1 IMPLEMENTED / VERIFICATION OPEN karena real runtime initialization test belum tersedia. Tidak mengklaim acceptance lulus hanya dari syntax check.
-- Memastikan Paket 1 tidak tercampur dengan WS-D; library archives, Core/Editor assets, HTTP real-object tests, browser E2E dan restart persistence tetap tahap terpisah.
+### 1.20 — 2027-01-02
+- Menutup Paket 1 sebagai PASS setelah real-object runtime construction test lulus pada CI #86, exact SHA `9276c3a8414b8b0acc47bdab15ead90b151b0aee` (run `53289083779`).
+- Test memanggil `createLocalLumiRuntime()` dengan direktori asset fixture lokal dan temporary data root; memverifikasi real Lumi editor methods, `H5PPlayer` instance, empat direktori filesystem, local-only config, API bridge dan HTTP app.
+- Menemukan dan memperbaiki default import router yang undefined; `h5pAjaxExpressRouter` sekarang diimpor sebagai named export. CI #85 gagal pada test ini; CI #86 rerun lulus.
+- Menambahkan `test/lumi/local-runtime.test.mjs` dan syntax check untuk `src/lumi/local-runtime.mjs`.
+- Paket 2 real HTTP content flow, Paket 3 MultiChoice archive closure, Paket 4 Core/Editor assets, browser E2E dan restart persistence tetap OPEN.
 
 ### 1.18 — 2027-01-02
 - Recorded local-only Lumi runtime factory commit `83e6c76766040d0e7a5c18818388be10c9042c58` and CI #79 SUCCESS (run `53285436970`); clarified that the runtime factory itself was not yet covered by the package syntax-check script and no real-object integration test had run.
