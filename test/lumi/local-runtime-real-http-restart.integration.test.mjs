@@ -22,7 +22,7 @@ async function startServer(dataDir) {
   });
   let stderr = '';
   child.stderr.setEncoding('utf8');
-  child.stderr.on('data', (chunk) => { stderr += chunk; });
+  child.stderr.on('data', (chunk) => { stderr += chunk; process.stderr.write(chunk); });
   const port = await new Promise((resolve, reject) => {
     let output = '';
     const timeout = setTimeout(() => reject(new Error('Server startup timed out. ' + stderr)), 30000);
@@ -31,6 +31,7 @@ async function startServer(dataDir) {
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', (chunk) => {
       output += chunk;
+      process.stdout.write(chunk);
       const match = output.match(/READY:(\d+)/);
       if (match) { clearTimeout(timeout); resolve(Number(match[1])); }
     });
