@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.20
+- Versi: 1.22
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -300,6 +300,11 @@ The latest implementation commits are:
 7. **Update roadmap and CI evidence:** only mark each gate PASS when its exact acceptance suite succeeds on exact SHA. Keep production deployment blocked pending isolation and legal review.
 
 ### Change log
+### 1.22 — 2027-01-02
+- Paket 3: added GitHub Actions archive-acquisition workflow for pinned upstream H5P library source archives. Two historical dependency repository slugs for FontAwesome and jQuery.ui returned 404 and remain unresolved; archive workflow attempts exposed and fixed a Python report syntax issue.
+- CI #96 SUCCESS on exact SHA `d54f124451f0ca6acbb1c14b9b1e2e3426949e91` (run `53306564939`) validates repository baseline/tests only; it does not mean archive acquisition succeeded. No archive manifest, archive SHA-256, genuine `.h5p` fixture or round-trip evidence has been produced.
+- Paket 3 remains NOT COMPLETE. WS-D evidence doc records the acquisition workflow and concrete remaining blockers.
+
 ### 1.21 — 2027-01-02
 - Added real Lumi runtime HTTP integration tests in CI #89 (run `53290433473`) and corrected the existing editor model response shape to match the pinned Lumi Web Component contract.
 - Added server API contract tests for new/existing editor models and save payload forwarding; CI #91 (run `53291941966`) SUCCESS on exact SHA `f030c7de68e04351a4de686abefdca888a8c2180`.
@@ -364,3 +369,13 @@ The latest implementation commits are:
 
 ### 1.8 and earlier
 - See Git history for previous roadmap versions and detailed prior evidence.
+
+
+## 11C. Paket 3 — H5P library archive closure (2027-01-02)
+**Status: NOT COMPLETE — acquisition workflow added; source archive evidence and valid package tests remain OPEN.**
+- Added `.github/workflows/ws-d-acquire.yml` to download pinned upstream source archives on GitHub Actions, inspect `library.json` and license/notice files, compute byte-level SHA-256, and upload evidence.
+- CI #96 SUCCESS on `d54f124451f0ca6acbb1c14b9b1e2e3426949e91` validates the repository baseline/tests, not the acquisition workflow output.
+- Initial acquisition attempts failed: first due invalid FontAwesome/jQuery.ui repository slugs; second due a Python syntax error, subsequently fixed. A successful acquisition run has not yet been evidenced.
+- Nine pinned library source candidates are in the current acquisition list. FontAwesome and jQuery.ui remain unresolved and are required dependency nodes, not optional exclusions.
+- Remaining acceptance: resolve exact official archive sources for all dependency nodes; obtain and hash archive bytes; inspect embedded license/notice files; validate version/dependency closure; construct synthetic valid MultiChoice package; pass genuine package round-trip and adversarial ZIP tests.
+- Do not mark WS-D, HP3 or HP4 PASS until the above evidence exists. No genuine Lumi export is requested.
