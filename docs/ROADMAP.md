@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.0
+- Versi: 1.1
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: membangun aplikasi H5P Production dengan Lumi sebagai engine terintegrasi; bukan menyalin demo upstream.
@@ -67,7 +67,7 @@ Fondasi tersebut adalah PoC, bukan aplikasi authoring/runtime/storage produksi.
 | Gate | Scope | Status | Exit criteria |
 |---|---|---|---|
 | HP0 | Validator/storage contracts | PARTIAL PoC PASS | Synthetic CI green; limitations explicit |
-| HP1 | Lumi version + consuming dependency integration | NOT STARTED | Exact package matrix, provenance/license/runtime review, mandatory override, lockfile, actual graph SBOM/audit, clean CI install |
+| HP1 | Lumi version + consuming dependency integration | IN PROGRESS — package set provisionally selected; lockfile/audit blocked | Exact package matrix, provenance/license/runtime review, mandatory override, lockfile, actual graph SBOM/audit, clean CI install |
 | HP2 | Lumi adapter + editor/player UI | NOT STARTED | CADAS app embeds editor/player; one activity Create/Edit/Save/Reload/Preview/Play via CADAS route |
 | HP3 | Content-type/library management | NOT STARTED | Minimal pinned library set, dependency closure, metadata, import/export and compatibility tests |
 | HP4 | Package validation/interoperability | PARTIAL PoC | Genuine valid H5P corpus round-trip plus adversarial ZIP tests and actionable errors |
@@ -81,12 +81,13 @@ Fondasi tersebut adalah PoC, bukan aplikasi authoring/runtime/storage produksi.
 
 ### HP1 — Select and pin Lumi consuming dependency graph
 1. Reconcile audited 11.0.46 candidate with the 11.0.47 laptop observation.
-2. Select one coherent exact version/package matrix based on provenance, maintenance, compatibility and license evidence; do not upgrade merely because the demo used 11.0.47.
-3. Include only packages required for editor/player/server integration; do not install all nine automatically.
-4. For 11.0.46, apply `overrides.underscore = "1.13.8"` to actual consuming app and lockfile.
-5. Run clean install, npm audit, SBOM, license/advisory review and CI against the actual graph.
+2. Provisionally select exact 11.0.46 direct runtime packages `@lumieducation/h5p-server` and `@lumieducation/h5p-webcomponents`; defer React wrapper, Express adapter, Mongo/S3, Redis, HTML exporter, SVG sanitizer and ClamAV pending demonstrated need/API review.
+3. Implement CADAS-owned HTTP/storage adapter; upstream `h5p-server` is not a standalone server and Web Components require custom server endpoints.
+4. Apply `overrides.underscore = "1.13.8"` to actual consuming app and committed lockfile.
+5. Run clean install, npm audit, SBOM, license/advisory review, package import/build smoke test and CI against the actual graph.
 6. Record GPL-3.0-or-later legal review requirements.
-**Exit:** exact-SHA CI and actual graph security evidence PASS.
+**Current blocker:** this execution environment timed out reaching npm registry; no lockfile was fabricated and no package was installed. Use a controlled network-enabled environment to generate and verify the lockfile.
+**Exit:** exact-SHA CI and actual graph security evidence PASS. See [LUMI-INTEGRATION-DECISION.md](LUMI-INTEGRATION-DECISION.md).
 
 ### HP2 — Minimum real CADAS authoring vertical slice
 Implement CADAS-owned Lumi adapter around documented editor/player/server APIs; local-only server and synthetic identity; authoring route, load/save callbacks, render/player path and error states. Start with one reviewed content type (Multiple Choice is a candidate, subject to library/license/dependency review). Prove Create → Edit → Save → Reload → Preview/Play through CADAS app, not upstream demo.
@@ -132,9 +133,11 @@ Stop if selected Lumi version cannot be reconciled or graph fails provenance/lic
 |---|---|---|
 | Validator and synthetic ZIP tests | PARTIAL PoC PASS | Preserve; expand with genuine corpus |
 | Storage adapter contract | PARTIAL PoC PASS | Real editor content persistence and restart test |
-| Lumi 11.0.46 provenance candidate | P0 PASS | Mandatory override and audit actual graph |
+| Lumi 11.0.46 provenance candidate | P0 PASS | Apply override and audit actual consuming graph |
+| Lumi consuming package selection | PROVISIONAL | `h5p-server` + `h5p-webcomponents` 11.0.46; see integration decision |
+| Consuming lockfile / actual graph audit | BLOCKED | npm registry access required; no lockfile fabricated |
 | Laptop upstream Lumi demo | PASS | Retain reference evidence; do not copy node_modules |
-| CADAS Lumi consuming app | NOT STARTED | HP1 |
+| CADAS Lumi consuming app | HP1 IN PROGRESS / LOCKFILE BLOCKED | Generate lockfile in controlled network-enabled environment |
 | CADAS editor/player | NOT STARTED | HP2 |
 | Library/content-type management | NOT STARTED | HP3 |
 | Durable storage | NOT STARTED | HP5; provider decision later |
@@ -143,6 +146,11 @@ Stop if selected Lumi version cannot be reconciled or graph fails provenance/lic
 | Production release | NO-GO | HP8 |
 
 ## 9. Change log
+
+### 1.1 — 2027-01-02
+- Records provisional minimum Lumi consuming package set and CADAS adapter findings.
+- Moves HP1 to IN PROGRESS while explicitly recording the lockfile/registry-access blocker; no PASS is claimed.
+- Links the detailed decision and API findings in `LUMI-INTEGRATION-DECISION.md`.
 
 ### 1.0 — 2027-01-02
 - Establishes this as the authoritative H5P Production roadmap, separate from LES CADAS LMS master roadmap.
