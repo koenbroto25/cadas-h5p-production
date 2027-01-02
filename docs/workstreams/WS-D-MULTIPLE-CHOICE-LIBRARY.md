@@ -1,44 +1,52 @@
 # WS-D — Multiple Choice Library and Package Closure
 
 Date: 2027-01-02  
-Status: ROOT SOURCE COMMIT PINNED / RECURSIVE ARTIFACT CLOSURE OPEN
+Status: ROOT + SIX DEPENDENCY SOURCE COMMITS PINNED / ARCHIVE CLOSURE OPEN
 
 ## Root library provenance
 Repository: `https://github.com/h5p/h5p-multi-choice`  
-Observed immutable source commit: `d9c8cd3077a1728b65802ea037a085d1ec369b66`  
+Immutable source commit: `d9c8cd3077a1728b65802ea037a085d1ec369b66`  
 Commit date: 2026-10-13  
-Root `library.json`: H5P.MultiChoice 1.16.27, patch 27, core API 1.28, runnable=1, MIT, embed type iframe.
+Root `library.json`: H5P.MultiChoice 1.16.27, core API 1.28, runnable=1, MIT, iframe.
 
-The pinned source commit README contains the MIT license text and copyright/notice conditions. This establishes source metadata, not an accepted distributable .h5p archive. No archive SHA-256 was computed in this session.
+Pinned root README contains MIT license text and copyright/notice conditions. This is source metadata, not an accepted distributable .h5p archive. No archive SHA-256 was computed.
 
-## Declared dependency edges
-Runtime:
-- FontAwesome 4.5
-- H5P.JoubelUI 1.3
-- H5P.Question 1.5
+## Dependency source discovery
 
-Transitive runtime declarations:
-- H5P.Question 1.5 -> H5P.Components 1.0, FontAwesome 4.5, H5P.JoubelUI 1.3
-- H5P.JoubelUI 1.3 -> H5P.Transition 1.0, H5P.FontIcons 1.0, FontAwesome 4.5
-- H5P.Components 1.0 -> jQuery.ui 1.10
+The dependency declarations in the pinned root metadata and recursively inspected upstream library.json files establish these source candidates:
 
-Editor:
-- H5PEditor.RangeList 1.0
-- H5PEditor.ShowWhen 1.0
+| Machine name | Declared minimum | Observed upstream version | Repository | Immutable source commit | License metadata |
+|---|---:|---:|---|---|---|
+| H5P.JoubelUI | 1.3 | 1.3.46 | h5p/h5p-joubel-ui | `d056c368743df6782f86e1800a1ebdcf061e897c` | Not declared in library.json |
+| H5P.Question | 1.5 | 1.5.57 | h5p/h5p-question | `bd6116ecbb685fd8d33e18eb883d5e16a1140fe5` | MIT |
+| H5P.Components | 1.0 | 1.0.102 | h5p/h5p-components | `af93dd77629d7baa68049d680f5181167b3c763b` | MIT |
+| H5P.Transition | 1.0 | 1.0.4 | h5p/h5p-transition | `ee4941848f935d380c4e6be3a718c6e758efd688` | Not declared in library.json |
+| H5P.FontIcons | 1.0 | 1.0.6 | h5p/h5p-font-icons | `316028634ddcda542ac9f5a8a9eda2b9ad1d22d9` | Not declared in library.json |
+| H5PEditor.RangeList | 1.0 | 1.0.13 | h5p/h5p-editor-range-list | `3f8910b290cc5efa6dacbfb081a478524aa3f18d` | MIT |
 
-These dependency identifiers are declarations from the pinned root library metadata; recursive dependency artifacts are not yet immutable-pinned or accepted.
+These are current observed source candidates, not a declaration that the latest patch is compatible with every runtime or editor combination. The exact selected archive and hash must be verified before acceptance.
+
+### Dependency edges confirmed
+- H5P.MultiChoice 1.16.27 -> FontAwesome 4.5, H5P.JoubelUI 1.3, H5P.Question 1.5.
+- H5P.Question 1.5.57 -> FontAwesome 4.5, H5P.JoubelUI 1.3, H5P.Components 1.0.
+- H5P.JoubelUI 1.3.46 -> FontAwesome 4.5, H5P.Transition 1.0, H5P.FontIcons 1.0.
+- H5P.Components 1.0.102 -> jQuery.ui 1.10.
+- H5PEditor.ShowWhen 1.0 is still unresolved.
+- H5PEditor.RangeList 1.0.13 declares H5PEditor.TableList 1.0; this introduces another editor dependency requiring recursive resolution.
+- FontAwesome and jQuery.ui source/archive provenance are not yet established.
 
 ## Completed this session
-- Replaced mutable default-branch reference for root source with exact commit SHA.
-- Confirmed root library metadata and MIT license text in README at that commit.
-- Preserved all runtime and editor dependency identifiers.
+- Pinned root MultiChoice source commit and verified its library metadata and MIT README license.
+- Resolved immutable source commits and exact library.json versions for six dependency repositories.
+- Read recursive dependency declarations for Question, JoubelUI, Components and RangeList.
+- Kept missing dependencies and missing license metadata explicit; no inferred licenses.
 
 ## Remaining actions
-1. Resolve immutable upstream commits/tags for each runtime/editor dependency and recursively inspect their library.json.
-2. Obtain exact distributable archive for each approved library; calculate SHA-256 from bytes.
-3. Verify internal metadata, scripts, semantics, assets, license text and notices.
-4. Check dependency closure for duplicate/conflicting versions and Core API compatibility.
+1. Resolve H5PEditor.ShowWhen, H5PEditor.TableList, FontAwesome 4.5 and jQuery.ui 1.10 sources and recursive edges.
+2. Confirm selected versions are compatible with root MultiChoice and Lumi 11.0.46 Core/Editor.
+3. Obtain exact distributable archive for every selected library; calculate SHA-256 from bytes.
+4. Verify each archive's internal metadata, scripts, semantics, assets, license text and notices.
 5. Build synthetic valid .h5p fixture and adversarial package fixtures; verify safe import/export and no execution during validation.
 
 ## Acceptance
-Complete immutable archive manifest (source, commit/tag, archive filename, SHA-256, license, dependency edges) and passing round-trip/adversarial tests. WS-D is not complete while any dependency artifact or archive hash is unresolved.
+Complete immutable artifact manifest (source, commit/tag, archive filename, SHA-256, license, dependency edges) and passing round-trip/adversarial tests. WS-D remains OPEN until all dependencies and archive hashes are resolved.
