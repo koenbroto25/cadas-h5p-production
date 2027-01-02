@@ -76,13 +76,15 @@ Research, API mapping, license review and test design can proceed in parallel. C
 **Exit:** browser editor/player runs against CADAS adapter with pinned assets and provenance.
 
 ### WS-C — CADAS server adapter (HP2)
-**Status:** HTTP boundary and first real-object API bridge exist; filesystem runtime composition and integration tests remain OPEN.
+**Status:** HTTP boundary, real-object API bridge and local filesystem runtime factory are implemented; real-object HTTP integration remains OPEN.
 - Preferred adapter: official `@lumieducation/h5p-express@11.0.46`, source in Lumi monorepo tag `v11.0.46` (peeled commit `26e254d5d1d6850a6137976f9b926822f518d5ae`). Its package manifest depends on `@lumieducation/h5p-server ^11.0.46` and Express `5.2.1`.
 - Official Express adapter covers AJAX, content/library/temp files, params, download, user data, finished data, and static Core/Editor assets. It does not provide CADAS content CRUD pages or the Web Component editor/player model endpoints.
 - `src/lumi/local-http-server.mjs` provides the local HTTP boundary and mounts the official Express router; current tests still use injected API functions and a fake router.
-- `src/lumi/server-api.mjs` now bridges `H5PEditor.render/getContent/saveOrUpdateContentReturnMetaData` and `H5PPlayer.render` to the boundary. The bridge has been added to syntax checks, but it has not yet been exercised against constructed Lumi objects and real filesystem storage.
-- Next implement a local runtime factory using `H5PConfig`, `H5P.fs(...)`, and `H5PPlayer` from the exact 11.0.46 exports; set custom renderers to return Web Component models.
-- Verify the save request shape against the actual `h5p-editor` web component callback before treating the payload mapping as accepted. Do not assume the existing HTTP boundary's save schema is final.
+- `src/lumi/server-api.mjs` bridges `H5PEditor.render/getContent/saveOrUpdateContentReturnMetaData` and `H5PPlayer.render` to the boundary.
+- `src/lumi/local-runtime.mjs` now composes `H5PConfig`, `H5P.fs(...)`, `FileContentUserDataStorage`, `H5PPlayer`, explicit synthetic-user permission checks, the API bridge and the official Express router over one local filesystem root. It requires explicit Core/Editor asset paths and does not provision assets.
+- CI #79 passed on runtime-factory commit `83e6c76766040d0e7a5c18818388be10c9042c58` (run `53285436970`). This verifies only the current baseline checks; the new runtime factory was not yet included in the `npm run check` script and no real-object integration test was run.
+- Inspection of the pinned Lumi Express save controller confirms the upstream callback contract requires `params.params`, `params.metadata`, `library`, and `user`; it maps content IDs `new` and `undefined` to an undefined ID and passes `body.library` directly to `saveOrUpdateContentReturnMetaData`. The CADAS boundary currently validates `library` as an object and does not accept the `new` sentinel; reconcile this before declaring callback compatibility.
+- Next: align HTTP save validation and new-content ID semantics with the upstream controller, add the runtime factory to syntax checks, then exercise actual Lumi objects and local filesystem storage in integration tests.
 - Inject trusted synthetic user server-side; browser identity is never authoritative.
 - Implement bounded editor/player model, save, AJAX, content/temp file routes required by the selected activity/editor.
 - Validate IDs, payloads, filenames, ranges, file sizes and errors; preserve range responses.
@@ -114,7 +116,7 @@ Exact-SHA CI, browser E2E, valid/adversarial corpus, SBOM/license/advisory revie
 |---|---|---|---|
 | WS-A | 107-component npm SBOM and install-hook inventory reviewed; two GPL direct deps identified | TECHNICAL REVIEW CONFIRMED | Owner/counsel decision; notices |
 | WS-B | Exact Lumi 11.0.46 webcomponent and server APIs inspected | API DISCOVERY PASS | Pin Core/Editor assets; browser test |
-| WS-C | `src/lumi/local-http-server.mjs` HTTP boundary + `src/lumi/server-api.mjs` first bridge to real Lumi methods; no real-object runtime test yet | IMPLEMENTATION PARTIAL / UNVERIFIED | Compose H5P.fs filesystem runtime and real-object HTTP integration tests |
+| WS-C | HTTP boundary + real-object API bridge + `src/lumi/local-runtime.mjs` filesystem runtime factory; CI #79 green, but runtime factory not in syntax-check script and no constructed-object HTTP test yet | IMPLEMENTATION PARTIAL / UNVERIFIED | Align save callback contract, add factory syntax check, then real-object integration tests |
 | WS-D | Root and seven dependency source commits/version metadata pinned; recursive edges partially inspected | SOURCE DISCOVERY PARTIAL | Resolve three missing nodes, archives, hashes and licenses |
 
 Detailed evidence:
@@ -249,12 +251,11 @@ The latest implementation commits are:
 7. **Update roadmap and CI evidence:** only mark each gate PASS when its exact acceptance suite succeeds on exact SHA. Keep production deployment blocked pending isolation and legal review.
 
 ### Change log
-### 1.17 — 2027-01-02
-- Recorded first `createLumiServerApi` bridge to real Lumi 11.0.46 H5PEditor/H5PPlayer methods.
-- Added bridge syntax check. CI for the resulting SHA is not yet confirmed.
-- Replaced the next step with a concrete local runtime composition plan: H5PConfig + H5P.fs filesystem storage + H5PPlayer + official h5p-express router, followed by real-object HTTP integration.
-- Explicitly marked the editor save payload contract for confirmation against the actual Web Component source.
-- Kept all Core/Editor assets, MultiChoice archives, browser E2E and fresh-process restart acceptance OPEN.
+### 1.18 — 2027-01-02
+- Recorded local-only Lumi runtime factory commit `83e6c76766040d0e7a5c18818388be10c9042c58` and CI #79 SUCCESS (run `53285436970`); clarified that the runtime factory itself was not yet covered by the package syntax-check script and no real-object integration test had run.
+- Inspected the pinned Lumi Express save controller: it accepts the `new`/`undefined` content-ID sentinels and forwards `body.library` directly to `saveOrUpdateContentReturnMetaData`.
+- Logged a concrete callback mismatch in the CADAS HTTP boundary (object-only library validation and missing `new` sentinel handling) as the next fix; no browser callback compatibility claim.
+- Kept WS-B asset pinning, WS-D archive closure, browser E2E, fresh-process restart, HP7 isolation and legal distribution review OPEN.
 
 ## 12. Change log archive
 ### 1.16 — 2027-01-02
