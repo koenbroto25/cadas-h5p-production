@@ -2,7 +2,7 @@ import { inflateRawSync } from 'node:zlib';
 
 const DEFAULT_LIMITS = Object.freeze({
   maxArchiveBytes: 20 * 1024 * 1024,
-  maxEntries: 256,
+  maxEntries: 512,
   maxEntryBytes: 8 * 1024 * 1024,
   maxTotalUncompressedBytes: 32 * 1024 * 1024,
   maxCompressionRatio: 100,
