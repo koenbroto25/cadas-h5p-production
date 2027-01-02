@@ -38,7 +38,7 @@ async function startServer(dataDir) {
       child.stdout.setEncoding('utf8');
       child.stdout.on('data', (chunk) => {
         output += chunk;
-        const match = output.match(/READY:(\\d+)/);
+        const match = output.match(/READY:(\d+)/);
         if (match) { clearTimeout(timeout); resolve(Number(match[1])); }
       });
     });
