@@ -1,0 +1,36 @@
+import { Readable } from 'node:stream';
+import { createLocalLumiRuntime } from '../src/lumi/local-runtime.mjs';
+
+for (const key of ['H5P_DATA_DIR', 'H5P_CORE_PATH', 'H5P_EDITOR_PATH']) {
+  if (!process.env[key]) throw new Error('Missing ' + key);
+}
+const runtime = await createLocalLumiRuntime({
+  dataDir: process.env.H5P_DATA_DIR,
+  corePath: process.env.H5P_CORE_PATH,
+  editorPath: process.env.H5P_EDITOR_PATH,
+  user: { id: 'cadas-synthetic-owner', name: 'CADAS Synthetic Owner', email: 'synthetic@example.invalid' }
+});
+
+// Test-only fixture writer. This process is launched only by the DB-free CI
+// integration test and is not imported by the production application.
+runtime.app.post('/__test/content-file/:contentId', async (req, res) => {
+  try {
+    const { filename, content } = req.body ?? {};
+    if (typeof filename !== 'string' || typeof content !== 'string' || content.length > 4096) {
+      return res.status(400).json({ error: 'invalid_test_fixture' });
+    }
+    await runtime.editor.contentStorage.addFile(
+      req.params.contentId, filename, Readable.from(Buffer.from(content)), runtime.user
+    );
+    return res.sendStatus(201);
+  } catch {
+    return res.status(400).json({ error: 'fixture_write_failed' });
+  }
+});
+
+const server = runtime.app.listen(Number(process.env.PORT ?? 0), '127.0.0.1', () => {
+  process.stdout.write('READY:' + server.address().port + '\n');
+});
+const shutdown = () => server.close(() => process.exit(0));
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);

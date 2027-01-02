@@ -65,7 +65,7 @@ const manifest = {
   compatibility: 'CANDIDATE_NOT_BROWSER_ACCEPTED',
   legal: 'REVIEW_REQUIRED'
 };
-writeFileSync(path.join(root, 'provenance/asset-manifest.json'), JSON.stringify(manifest, null, 2) + '\\n');
+writeFileSync(path.join(root, 'provenance/asset-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 console.log(JSON.stringify({
   requiredPathCount: required.size,
   coreFileCount: coreFiles.length,

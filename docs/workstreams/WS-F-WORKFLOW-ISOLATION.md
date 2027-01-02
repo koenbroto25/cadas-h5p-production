@@ -1,7 +1,7 @@
 # WS-F — Authoring Workflow and Isolated Content Delivery
 
 Date: 2027-01-02  
-Status: DESIGN BASELINE ONLY — NOT IMPLEMENTED / NOT SECURITY-ACCEPTED
+Status: WORKFLOW STATE MACHINE IMPLEMENTED / PERSISTENCE + ISOLATION SECURITY OPEN
 
 This document is subordinate to `docs/ROADMAP.md`. It defines the minimum implementation and evidence required before workflow or isolated delivery can be accepted. It does not authorize production deployment, domain provisioning, database changes, or active-content delivery.
 
@@ -91,3 +91,16 @@ HP8 remains NOT STARTED until all evidence below is attached to a successful exa
 - [ ] Explicit release/deployment approval.
 
 A green unit or supply-chain job alone is not HP8 acceptance. Local PoC success does not authorize production deployment or redistribution.
+
+
+## 7. Workflow implementation package 1 — pure lifecycle state machine (2027-01-02)
+
+Implemented in src/workflow/content-lifecycle.mjs with DB-free tests in test/workflow/content-lifecycle.test.mjs:
+- Explicit allowed transition table for all seven lifecycle states.
+- Server-authenticated actor shape and role policy checks.
+- Optimistic revision checks and stable idempotency-key replay behavior.
+- Immutable version ID + SHA-256 binding for validation, review, approval and publication.
+- Separate submitter/reviewer identity for self-approval prevention.
+- Append-only audit event records with actor, transition, reason, timestamp, revision and checksum.
+
+CI #121 / run 53313970859 passed for exact engineering SHA bb73c172fda1201218f7c4cf34d8f968d9d558a7. Scope is pure state-transition logic only. No persistent workflow repository, API authorization integration, tamper-resistant audit store, concurrency lock, Production DB integration, isolated origin, CSP, cookie or launch-grant security is accepted by this package.

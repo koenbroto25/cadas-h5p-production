@@ -87,3 +87,16 @@ The official router import was corrected to the named export `h5pAjaxExpressRout
 
 ## Acceptance
 Local HTTP integration tests and browser callbacks pass using synthetic content; authorization and negative cases pass. No Production persistence or deployment is implied.
+
+
+## Paket 3 — Real HTTP package upload and process restart harness (2027-01-02)
+
+A DB-free CI integration harness is being added against the exact Lumi 11.0.46 runtime, pinned Core/Editor asset artifact and verified synthetic MultiChoice package. It starts a real Node server process, then exercises:
+- Official POST /h5p/ajax?action=library-upload with the synthetic .h5p package, invoking Lumi uploadPackage and library installation.
+- Official AJAX library metadata lookup and library-file delivery.
+- Real /api/editor create/save, existing-content editor reload and player model retrieval.
+- Official multipart POST /h5p/ajax?action=files and temporary-file HTTP byte-range response.
+- Content-file HTTP byte-range response using Lumi content storage.
+- Server process A shutdown, process B startup on the same local data root, and editor/player reload equality checks.
+
+The test uses synthetic content and temporary local filesystem storage. The test-only fixture-writing endpoint exists only in scripts/start-local-lumi-test-server.mjs; it is not part of the application adapter. Acceptance remains OPEN until this exact-SHA integration job reaches SUCCESS. This is not a browser Create → Play test and does not prove production persistence.

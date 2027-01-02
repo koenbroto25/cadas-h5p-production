@@ -105,6 +105,8 @@ jobs:
         run: bash scripts/acquire-lumi-browser-assets.sh /tmp/cadas-h5p-browser-assets
       - name: Verify every required Lumi asset path and generate hashes
         run: node scripts/verify-lumi-browser-assets.mjs /tmp/cadas-h5p-browser-assets
+      - name: Validate generated provenance JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('/tmp/cadas-h5p-browser-assets/provenance/asset-manifest.json', 'utf8'))"
       - name: Upload local-only browser asset bundle and provenance
         uses: actions/upload-artifact@v4
         with:
@@ -112,6 +114,42 @@ jobs:
           path: /tmp/cadas-h5p-browser-assets
           if-no-files-found: error
           retention-days: 7
+
+
+  real-http-and-restart:
+    name: Real Lumi HTTP package upload, save/load, Range and process restart
+    needs: [lumi-browser-assets, lumi-consuming-graph]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download pinned Lumi Core/Editor asset bundle from this run
+        uses: actions/download-artifact@v4
+        with:
+          name: lumi-browser-assets-${{ github.sha }}
+          path: /tmp/lumi-assets
+      - name: Download previously verified synthetic MultiChoice source artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ws-d-official-source-archives-268b8e3125c846c28ca44238465296bdbddfd736
+          run-id: 53308135110
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/ws-d
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Execute real Lumi HTTP and fresh-process persistence integration
+        env:
+          H5P_FIXTURE_PATH: /tmp/ws-d/CADAS-MultiChoice-1.16.27.synthetic.h5p
+          H5P_CORE_PATH: /tmp/lumi-assets/core
+          H5P_EDITOR_PATH: /tmp/lumi-assets/editor
+        run: node --test test/lumi/local-runtime-real-http-restart.integration.test.mjs
 
   commit-verified-lumi-evidence:
     name: Commit verified lockfile and supply-chain evidence
