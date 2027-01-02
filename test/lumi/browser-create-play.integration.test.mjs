@@ -55,6 +55,16 @@ async function findFrameContaining(page, text) {
   return null;
 }
 
+async function waitForFrameContaining(page, text, timeoutMs = 30000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const frame = await findFrameContaining(page, text);
+    if (frame) return frame;
+    await page.waitForTimeout(200);
+  }
+  return null;
+}
+
 test('browser Create → Edit → Save → Reload → Preview → Play with real Lumi components', {
   skip: !enabled,
   timeout: 240000
@@ -102,7 +112,7 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   await page.goto(server.baseUrl + '/__test/editor?templateId=' + encodeURIComponent(seedId));
   // A new H5P editor first presents the content-type chooser. Select the
   // already-installed MultiChoice library through the actual browser UI.
-  const selectorFrame = await findFrameContaining(page, 'Multiple Choice');
+  const selectorFrame = await waitForFrameContaining(page, 'Multiple Choice');
   assert.ok(selectorFrame, 'new editor must show the installed content-type selector');
   await selectorFrame.getByRole('button', { name: 'Details' }).click();
   await page.screenshot({ path: path.join(artifactDir, 'content-type-details.png'), fullPage: true });
