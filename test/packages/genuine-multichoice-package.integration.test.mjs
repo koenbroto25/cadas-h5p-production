@@ -31,6 +31,8 @@ test('accepts the genuine-source synthetic MultiChoice package and complete runt
       `missing installed library source: ${name}`);
   }
   assert.ok(result.files.includes('content/content.json'));
+  assert.ok(result.files.includes('H5P.Components-1.0/dist/h5p-components.js'));
+  assert.ok(result.files.includes('H5P.Components-1.0/dist/h5p-components.css'));
   assert.equal(result.files.some((path) => /\/Documentation\//.test(path)), false,
     'source documentation must not be shipped in the runtime fixture');
   assert.equal(result.files.some((path) => /\.(?:yml|mjs)$/.test(path)), false,

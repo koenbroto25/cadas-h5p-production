@@ -107,3 +107,17 @@ The test uses synthetic content and temporary local filesystem storage. The test
 The first real Lumi upload attempt reached the official `uploadPackage` validator and was rejected with `not-in-whitelist` findings. This is useful integration evidence: the request reached Lumi's actual package-validation path, but no upload/save/restart PASS is claimed.
 
 Source archive inspection identified non-runtime documentation/build files in the `H5P.Components` source archive and raster image sprites in the official `jQuery.ui` package. The fixture builder now excludes repository documentation/build metadata while preserving runtime assets. The local synthetic runtime extends Lumi's default library file allowlist only with `png gif`, required by the pinned jQuery UI image sprites. Package validation remains active; this does not relax HTML/JS validation or production security controls. The integration test rebuilds the fixture from hash-verified source archives before upload.
+
+
+## WS-D fixture build closure — H5P.Components compiled assets (2027-01-02)
+
+The next real-upload validation exposed two exact missing paths in the pinned H5P.Components library metadata: \`dist/h5p-components.js\` and \`dist/h5p-components.css\`. They are not present in the upstream source archive because the repository commits source and expects its webpack build to produce the preloaded runtime files.
+
+The deterministic fixture build now:
+1. Extracts the exact hash-verified H5P.Components source archive from WS-D.
+2. Installs its own committed package-lock with \`npm ci\`.
+3. Runs the upstream \`npm run build\` command.
+4. Injects only the two required build outputs into the H5P package.
+5. Records source commit, command, bytes and SHA-256 for both derived assets in package evidence.
+
+No placeholder/stub assets are introduced. The package upload/restart acceptance remains OPEN until the next real HTTP integration run passes.

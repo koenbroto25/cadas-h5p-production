@@ -36,6 +36,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source-dir", required=True)
     ap.add_argument("--output", required=True)
+    ap.add_argument("--components-dist", required=True,
+                    help="Built H5P.Components dist directory from its pinned source archive")
     args = ap.parse_args()
     source = pathlib.Path(args.source_dir)
     manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8").removesuffix("\\n"))
@@ -87,6 +89,13 @@ def main():
                 if stream is None:
                     raise SystemExit(f"Unreadable source archive member: {name}/{rel}")
                 files[rel] = stream.read()
+            if name == "H5P.Components":
+                dist = pathlib.Path(args.components_dist)
+                for filename in ("h5p-components.js", "h5p-components.css"):
+                    built = dist / filename
+                    if not built.is_file():
+                        raise SystemExit(f"Required H5P.Components build output missing: {built}")
+                    files[f"dist/{filename}"] = built.read_bytes()
             extracted[name] = (meta, files)
             by_name[name] = {"majorVersion": meta["majorVersion"], "minorVersion": meta["minorVersion"]}
     if set(extracted) != set(EXPECTED):
@@ -152,6 +161,17 @@ def main():
         "mainLibrary": "H5P.MultiChoice", "preloadedDependencies": preloaded,
         "runtimeLibraries": RUNTIME, "editorLibraries": EDITOR, "allLibraries": sorted(extracted),
         "dependencyEdges": edges, "sourceArchives": acquired, "unresolved": [],
+        "derivedBuildAssets": {
+            "H5P.Components": {
+                "sourceCommit": next(item["commit"] for item in acquired if item["name"] == "H5P.Components"),
+                "buildCommand": "npm ci --no-audit --no-fund && npm run build",
+                "files": {
+                    name: {"bytes": len((pathlib.Path(args.components_dist) / name).read_bytes()),
+                           "sha256": hashlib.sha256((pathlib.Path(args.components_dist) / name).read_bytes()).hexdigest()}
+                    for name in ("h5p-components.js", "h5p-components.css")
+                }
+            }
+        }
     }
     (output.parent / "package-evidence.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: evidence[k] for k in ("fixture", "bytes", "sha256", "runtimeLibraries", "editorLibraries", "dependencyEdges")}, indent=2))

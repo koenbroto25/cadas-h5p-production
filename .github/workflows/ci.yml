@@ -142,8 +142,15 @@ jobs:
           run-id: 53308135110
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: /tmp/ws-d
+      - name: Extract pinned H5P.Components source for deterministic build
+        run: |
+          mkdir -p /tmp/h5p-components-source
+          tar -xzf /tmp/ws-d/H5P-Components.tar.gz -C /tmp/h5p-components-source --strip-components=1 --no-same-owner --no-same-permissions
+      - name: Build H5P.Components preloaded runtime assets from pinned source
+        working-directory: /tmp/h5p-components-source
+        run: npm ci --no-audit --no-fund && npm run build
       - name: Rebuild the deterministic runtime-only MultiChoice fixture
-        run: python3 scripts/build-multichoice-fixture.py --source-dir /tmp/ws-d --output /tmp/ws-d/CADAS-MultiChoice-1.16.27.synthetic.h5p
+        run: python3 scripts/build-multichoice-fixture.py --source-dir /tmp/ws-d --components-dist /tmp/h5p-components-source/dist --output /tmp/ws-d/CADAS-MultiChoice-1.16.27.synthetic.h5p
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Execute real Lumi HTTP and fresh-process persistence integration
