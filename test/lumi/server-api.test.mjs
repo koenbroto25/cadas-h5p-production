@@ -83,3 +83,23 @@ test('save bridge forwards the Web Component library string and nested params co
   assert.equal(args[4].id, user.id);
   assert.deepEqual(result, { contentId: 'content_002', metadata: { title: 'Saved' } });
 });
+
+
+test('save callback normalizes Lumi numeric filesystem content IDs to browser strings', async () => {
+  const editor = {
+    setRenderer() {},
+    async render() { return {}; },
+    async getContent() { return {}; },
+    async saveOrUpdateContentReturnMetaData() {
+      return { id: 4294967295, metadata: { title: 'Numeric ID fixture' } };
+    }
+  };
+  const player = { setRenderer() {}, async render() { return {}; } };
+  const api = createLumiServerApi({ editor, player, user: { id: 'synthetic' } });
+  const result = await api.saveContent(undefined, {
+    library: 'H5P.MultiChoice 1.16',
+    params: { params: {}, metadata: {} }
+  });
+  assert.equal(result.contentId, '4294967295');
+  assert.equal(typeof result.contentId, 'string');
+});

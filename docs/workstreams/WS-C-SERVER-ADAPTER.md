@@ -143,3 +143,8 @@ The official upload action now succeeds, and the real save endpoint is reached. 
 ## Paket 3 — Save payload aligned to actual .h5p content contract (2027-01-02)
 
 The package's `content/content.json` includes the full H5P library ubername (for this fixture, `H5P.MultiChoice 1.16`). The test now uses that exact value rather than reconstructing it from `h5p.json`. The latest run passed package upload and library installation but the real save callback still returned an internal error; the test-only server now emits the underlying Lumi save exception to CI diagnostics while preserving the generic HTTP error sent to clients. Save acceptance remains OPEN.
+
+
+## Paket 3 — Lumi filesystem numeric content ID contract (2027-01-02)
+
+Pinned Lumi 11.0.46 FileContentStorage.createContentId() returns a numeric ContentId (random integer). The CADAS Web Component callback contract requires a string content ID. The adapter now accepts a safe integer from Lumi and normalizes it to a decimal string at the API boundary; route validation explicitly permits 1–10 digit numeric IDs while retaining the existing bounded opaque-ID pattern for future stores. A regression test covers numeric-to-string normalization. This fixes the actual mismatch without changing Lumi storage or trusting a browser-supplied ID.

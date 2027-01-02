@@ -3,7 +3,7 @@ import fileUpload from 'express-fileupload';
 import { tmpdir } from 'node:os';
 import { h5pAjaxExpressRouter } from '@lumieducation/h5p-express';
 
-const CONTENT_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{2,79}$/;
+const CONTENT_ID = /^(?:[A-Za-z0-9][A-Za-z0-9_-]{2,79}|[1-9]\\d{0,9})$/;
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 function validateContentId(value) {

@@ -75,10 +75,10 @@ export function createLumiServerApi({ editor, player, user, language = 'en' }) {
         mainLibrary,
         user
       );
-      if (!isRecord(saved) || typeof saved.id !== 'string') {
+      if (!isRecord(saved) || !(typeof saved.id === 'string' || Number.isSafeInteger(saved.id))) {
         throw new Error('Lumi returned an invalid save result.');
       }
-      return { contentId: saved.id, metadata: saved.metadata };
+      return { contentId: String(saved.id), metadata: saved.metadata };
     }
   });
 }
