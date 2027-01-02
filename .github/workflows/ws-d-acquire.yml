@@ -97,7 +97,7 @@ jobs:
                       "license_files": license_files, "readme_license_lines": readme_license,
                   })
 
-          pathlib.Path("ws-d-acquired/manifest.json").write_text(json.dumps({"acquired":report,"unresolved":unresolved}, indent=2) + "\\n")
+          pathlib.Path("ws-d-acquired/manifest.json").write_text(json.dumps({"acquired":report,"unresolved":unresolved}, indent=2) + "\n")
           print("WS-D_ARCHIVE_MANIFEST_JSON_BEGIN")
           print(json.dumps({"acquired":report,"unresolved":unresolved}, indent=2))
           print("WS-D_ARCHIVE_MANIFEST_JSON_END")

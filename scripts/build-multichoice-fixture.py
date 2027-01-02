@@ -122,13 +122,19 @@ def main():
     }
     output = pathlib.Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
+    def write_entry(archive, name, data):
+        info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.external_attr = 0o100644 << 16
+        archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        z.writestr("h5p.json", json.dumps(h5p_manifest, ensure_ascii=False, separators=(",", ":")))
-        z.writestr("content/content.json", json.dumps(content, ensure_ascii=False, separators=(",", ":")))
+        write_entry(z, "h5p.json", json.dumps(h5p_manifest, ensure_ascii=False, separators=(",", ":")))
+        write_entry(z, "content/content.json", json.dumps(content, ensure_ascii=False, separators=(",", ":")))
         for name, (meta, files) in extracted.items():
             folder = f"{name}-{meta['majorVersion']}.{meta['minorVersion']}"
             for rel, data in files.items():
-                z.writestr(f"{folder}/{rel}", data)
+                write_entry(z, f"{folder}/{rel}", data)
     package_bytes = output.read_bytes()
     evidence = {
         "fixture": output.name, "bytes": len(package_bytes), "sha256": hashlib.sha256(package_bytes).hexdigest(),
@@ -136,7 +142,7 @@ def main():
         "runtimeLibraries": RUNTIME, "editorLibraries": EDITOR, "allLibraries": sorted(extracted),
         "dependencyEdges": edges, "sourceArchives": acquired, "unresolved": [],
     }
-    (output.parent / "package-evidence.json").write_text(json.dumps(evidence, indent=2) + "\\n", encoding="utf-8")
+    (output.parent / "package-evidence.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: evidence[k] for k in ("fixture", "bytes", "sha256", "runtimeLibraries", "editorLibraries", "dependencyEdges")}, indent=2))
 
 if __name__ == "__main__":
