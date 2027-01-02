@@ -7,6 +7,7 @@ on:
       - ".github/workflows/ws-d-acquire.yml"
       - "scripts/build-multichoice-fixture.py"
       - "test/packages/genuine-multichoice-package.integration.test.mjs"
+      - "src/packages/h5p-archive-validator.mjs"
   workflow_dispatch:
 
 permissions:
