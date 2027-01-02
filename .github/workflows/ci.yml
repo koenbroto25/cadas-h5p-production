@@ -23,6 +23,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Resolve lockfile for the pinned manifest
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install pinned dependencies for repository tests
         run: npm ci --no-audit --no-fund
       - name: Validate repository governance
