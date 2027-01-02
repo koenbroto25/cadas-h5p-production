@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.25
+- Versi: 1.26
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -74,6 +74,41 @@ Bagian ini menjadi acuan status terbaru dan menggantikan status lama yang masih 
 - Jangan mengulang WS-D kecuali ada perubahan dependency graph atau temuan baru.
 - Jangan mengerjakan AI/batch authoring sebelum satu activity lulus HP1–HP8.
 - Semua PoC memakai synthetic content dan local filesystem. Tidak meminta Lumi export asli, tidak menyentuh Production DB, tidak deploy Vercel, tidak mengubah domain/secret/provisioning tanpa izin.
+
+## 2B. Status eksekusi maraton — 2027-01-02 (v1.26)
+
+Bagian ini adalah pembaruan status berjalan setelah pekerjaan WS-C/WS-F pada sesi ini. Status lama di bagian historis tetap dipertahankan sebagai audit trail.
+
+### Perubahan yang benar-benar diterapkan
+- CI workflow diperbaiki agar job repository baseline membentuk lockfile dari manifest yang dipin sebelum `npm ci`. CI #114 / run `53311560128` SUCCESS pada exact SHA `d720d722dcb3f31dfbb0d4eddd322a424e91c41f`; ketiga job sukses.
+- Menambahkan dependency langsung `express-fileupload@1.6.0` (MIT; satu dependency runtime) untuk memenuhi kontrak multipart `req.files` yang dipakai official Lumi AJAX controller. Lockfile, npm audit dan SBOM diperbarui otomatis oleh CI. CI #115 / run `53311663127` SUCCESS pada exact SHA `3957b6535f224b529f93499e6740fed2fa5f20ff`.
+- `src/lumi/local-http-server.mjs` sekarang memasang multipart parser pada `/h5p`: file disimpan sementara di disk, cleanup otomatis, ukuran maksimum dibatasi 64 MiB, maksimum 2 file, 32 fields, 256 KiB per field, dan 34 parts. Identity/translator tetap diinjeksi server-side sebelum official router.
+- Menambahkan integration test yang mengirim multipart file ke test route di belakang middleware dan membuktikan official-router request menerima `req.files.file` dengan nama/ukuran/temp path. CI #116 / run `53311726815` dan CI #117 / run `53311818310` SUCCESS; repository baseline tests dan consuming graph jobs lulus.
+- Menambahkan `docs/workstreams/WS-F-WORKFLOW-ISOLATION.md` sebagai design/acceptance baseline untuk lifecycle, immutable versions, audit/idempotency, isolated origin, launch grants, security tests, dan HP8 checklist. CI #118 / run `53311929537` SUCCESS pada exact SHA `d2ffb9fb83095de946a6f60ba47290a4c200cc64`.
+
+### Penilaian acceptance terkini
+| Workstream / gate | Status v1.26 | Yang terbukti | Yang belum terbukti |
+|---|---|---|---|
+| WS-B / HP1 assets | OPEN | Lumi 11.0.46 asset-list contract dan Core API target telah dipetakan | Core + Editor archive/release compatibility, hashes, full bundle, browser loading |
+| WS-C / HP2 adapter | PARTIAL — multipart support added | Real Lumi runtime factory, API model bridge, HTTP boundary tests, official router mount, multipart parser contract, server-owned identity | Real MultiChoice save→reload/player, upload through actual H5P AJAX action, full AJAX/content/temp-file streaming, range and authorization coverage |
+| WS-E / HP5 | NOT ACCEPTED | Local filesystem runtime composition exists | Real content persistence through H5P server, fresh-process restart, checksum/conflict/corruption tests |
+| WS-F / HP6/HP7 | DESIGN BASELINE ONLY | Lifecycle and isolation contract documented in `docs/workstreams/WS-F-WORKFLOW-ISOLATION.md` | Workflow APIs/state machine/audit implementation, separate origin, CSP/cookie/iframe/grant/replay tests |
+| HP8 | NOT STARTED | Acceptance ledger and checklist documented | All technical, legal, security, operational and release evidence |
+
+### Keputusan urutan dan pekerjaan paralel
+1. Lanjutkan **WS-B asset closure** bersamaan dengan **WS-C real content flow**. WS-B tetap prasyarat browser E2E; jangan menguji browser pada direktori Core/Editor kosong.
+2. Di WS-C, gunakan `editor.libraryManager.installFromDirectory(...)` hanya untuk library yang telah diakuisisi, diverifikasi, dan dipin. Jangan gunakan Content Hub/network fetching dalam PoC.
+3. Tambahkan real package installation test dari WS-D fixture, lalu HTTP create/save/existing-load/player, H5P AJAX upload, content/library/temp-file delivery, range dan auth negative tests.
+4. Setelah WS-B/WS-C pass, kerjakan WS-E Playwright Create → Edit → Save → Reload → Preview → Play; setelah itu fresh-process restart persistence.
+5. WS-F boleh dilanjutkan pada design dan pure state-transition/security tests paralel, tetapi production-origin implementation tetap menunggu keputusan/izin provisioning. Jangan mengaktifkan active content pada LMS origin.
+6. HP8 checklist dapat disiapkan paralel, tetapi gate tidak dapat dinyatakan PASS sebelum seluruh bukti acceptance tersedia.
+7. Semua code commit tetap serial pada `main`, exact-SHA CI harus terminal sebelum commit berikutnya. Evidence child commit yang dibuat otomatis oleh CI tidak dianggap perubahan engineering baru.
+
+### Guardrails tetap berlaku
+- Tidak ada Production DB, schema, RLS, secret, domain, Vercel deployment, cloud/object storage, worker provisioning, atau paid activation tanpa persetujuan eksplisit.
+- Semua test memakai synthetic content/identity dan local filesystem.
+- Belum meminta genuine Lumi exports.
+- Tidak ada klaim browser E2E, restart persistence, isolation security, atau production readiness pada sesi ini.
 
 ## 3. Baseline dan CI
 - Direct dependencies: `@lumieducation/h5p-server@11.0.46`, `@lumieducation/h5p-webcomponents@11.0.46`; override `underscore@1.13.8`.
