@@ -38,7 +38,7 @@ async function startServer(dataDir) {
       child.stdout.setEncoding('utf8');
       child.stdout.on('data', (chunk) => {
         output += chunk;
-        const match = output.match(/READY:(\d+)/);
+        const match = output.match(/READY:(\\d+)/);
         if (match) { clearTimeout(timeout); resolve(Number(match[1])); }
       });
     });
@@ -157,7 +157,10 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   await answerRows.nth(1).waitFor({ state: 'visible', timeout: 15000 });
   assert.ok(await answerRows.count() >= 2, 'MultiChoice must expose at least two answer rows');
   for (const [index, value] of [[0, '2'], [1, '3']]) {
-    const field = editorFrame.locator('.field-name-text').nth(index).locator('[contenteditable="true"]');
+    const row = answerRows.nth(index);
+    const richEditor = row.locator('.ck-editor__editable[contenteditable="true"]');
+    const legacyEditor = row.locator('.ckeditor[contenteditable="true"]');
+    const field = richEditor.or(legacyEditor).first();
     await field.waitFor({ state: 'visible', timeout: 15000 });
     await field.fill(value);
     await expectText(field, value);
@@ -168,7 +171,11 @@ test('browser Create → Edit → Save → Reload → Preview → Play with real
   assert.equal(await correctBoxes.evaluateAll((boxes) => boxes.filter((box) => box.checked).length), 1,
     'exactly one MultiChoice answer must be marked correct');
   assert.deepEqual(
-    await editorFrame.locator('.field-name-text .ck-editor__editable[contenteditable="true"]').allTextContents(),
+    await answerRows.evaluateAll((rows) => rows.map((row) => {
+      const field = row.querySelector('.ck-editor__editable[contenteditable="true"]') ||
+        row.querySelector('.ckeditor[contenteditable="true"]');
+      return (field?.innerText || field?.textContent || '').trim();
+    })),
     ['2', '3'],
     'both answer values must be present before Save'
   );
