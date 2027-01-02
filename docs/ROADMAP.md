@@ -4,7 +4,7 @@
 
 - Repository: `koenbroto25/cadas-h5p-production`
 - Branch: `main` only
-- Versi: 1.14
+- Versi: 1.15
 - Tanggal: 2027-01-02
 - Status: **IN PROGRESS / NOT PRODUCTION-READY**
 - Fokus: authoring H5P CADAS dengan Lumi 11.0.46, bukan menyalin upstream demo.
@@ -129,7 +129,78 @@ Detailed evidence:
 6. Complete WS-A owner/counsel decision and notices before any redistribution/release.
 7. Implement WS-F; then HP8. No deploy/provisioning without explicit approval.
 
-## 8. Change log
+## 9. Revised implementation plan — vertical slice first (2027-01-02)
+
+**Goal:** complete the five requested acceptance items using a real Lumi 11.0.46 + H5P.MultiChoice runtime and synthetic content. Do not treat source discovery, mocked callbacks, package import smoke tests, or unit tests as end-to-end acceptance.
+
+### Execution policy
+- Execute work in the order below. Read-only source/provenance research and test design may be parallelized; writes to `main` remain serial.
+- Each code commit must be followed by CI for that exact SHA. Do not start the next commit until that CI is terminal.
+- Do not add an upstream demo stack or use an unpinned CDN. Pin every new direct dependency and review its full transitive graph and license.
+- The initial runtime is local-only and uses synthetic identity/content plus filesystem persistence. It is not a production architecture.
+- Do not use the authenticated LMS origin for active H5P. Browser PoC is isolated/local only; production delivery remains fail-closed until HP7 passes.
+- CI may download upstream archives only from pinned immutable refs, verify SHA-256 before extraction, and retain a provenance manifest. Never substitute source commit SHA for archive SHA-256.
+- If a required upstream archive or license cannot be independently verified, record the blocker and do not fabricate a hash or mark acceptance PASS.
+
+### Phase 1 — WS-D package closure
+1. Resolve the complete recursive dependency closure of H5P.MultiChoice 1.16.27, including runtime and editor-only libraries.
+2. Acquire exact upstream distributable archives for each selected library from immutable tags/commits or official H5P download endpoints.
+3. Record repository, immutable source ref, archive URL/source, archive filename, byte length, SHA-256, library machine name/version, dependency edges, and license/notice evidence.
+4. Validate archive paths, symlinks, compression ratio/size, duplicate entries, metadata consistency, undeclared dependencies, and executable content handling.
+5. Build synthetic valid MultiChoice .h5p fixtures and adversarial fixtures (path traversal, malformed metadata, missing dependency, oversized/compression bomb, symlink/duplicate entry, invalid ZIP).
+6. Prove safe validate/import/export round-trip without executing package code during validation.
+**Acceptance:** complete archive manifest + SHA-256 for every closure node; valid round-trip and adversarial suite passes.
+
+### Phase 2 — WS-B runtime assets
+1. Use Lumi v11.0.46 `editorAssetList.json` and `playerAssetList.json` as the exact asset contract.
+2. Pin a Core API 1.28-compatible Core library and matching Editor asset source/release; explicitly resolve the editor asset version rather than assuming the latest branch is compatible.
+3. Stage the exact Core and Editor asset files required by both manifests. Include license/notice files and source provenance.
+4. Produce a deterministic asset manifest with path, byte length, SHA-256, source ref, and license.
+5. Add automated checks for every manifest path, hash, required script/style ordering, and absence of mutable CDN references.
+**Acceptance:** all declared runtime/editor assets exist, match hashes, and load successfully in the browser harness.
+
+### Phase 3 — WS-C local HTTP server
+1. Add the exact reviewed `@lumieducation/h5p-express@11.0.46` adapter only after confirming package entry exports, peer/dependency compatibility, and license implications. Pin exact Express version and lockfile.
+2. Construct H5P configuration and filesystem storage using the Lumi 11.0.46 APIs. Keep all paths under a dedicated temporary test data root.
+3. Create a server-owned synthetic user and explicit permission implementation. Never read identity/roles from browser request bodies or headers.
+4. Mount the official AJAX router with server-populated `req.user` and translation callback. Add the Web Component editor/player model and save endpoints.
+5. Implement bounded JSON/multipart handling and validate content IDs, library identifiers, metadata, filenames, byte ranges, file sizes, and errors. Return safe HTTP status codes without stack traces or filesystem paths.
+6. Add HTTP integration tests for create, editor load, save, existing editor load, player load, AJAX/static assets, authorization denial, malformed IDs/payloads, missing files, range requests, and size limits.
+**Acceptance:** real HTTP integration tests pass against Lumi server objects and local filesystem storage; authorization and negative cases pass.
+
+### Phase 4 — WS-E browser vertical slice
+1. Install and pin Playwright in the test toolchain; run Chromium in CI.
+2. Serve the real H5P Web Components, Core/Editor assets, server routes, and a real synthetic MultiChoice library closure.
+3. Browser test: Create → Edit → Save → Reload → Preview → Play.
+4. Assert editor/player lifecycle events, network requests, saved content ID, persisted parameters/metadata, rendered questions, answer feedback, and score/xAPI behavior.
+5. Save Playwright traces/screenshots/videos only as CI artifacts on failure; do not use mock editor/player models in the acceptance test.
+**Acceptance:** one deterministic browser E2E test passes using the real Lumi/H5P stack and synthetic content.
+
+### Phase 5 — restart persistence
+1. Save content through HTTP API and record ID, metadata, and content/package checksums.
+2. Stop the first server process completely.
+3. Start a fresh process against the same local filesystem root.
+4. Reload editor and player models and compare ID, metadata, parameters, library versions, and checksums.
+5. Test corrupt/missing content and concurrent/conflicting saves; ensure fail-closed behavior.
+**Acceptance:** fresh-process restart test proves saved content remains readable and integrity checks pass.
+
+### Final acceptance ledger
+| Requested item | Required evidence | Status at v1.15 |
+|---|---|---|
+| 1. WS-D archive manifest, SHA-256, valid/adversarial fixtures | Archive bytes + hashes + package suite | OPEN |
+| 2. WS-B complete Core/Editor bundle | Pinned asset manifest + browser load test | OPEN |
+| 3. WS-C local HTTP server/storage/permission/callbacks | HTTP integration suite | OPEN |
+| 4. Browser Create → Edit → Save → Reload → Preview → Play | Real Playwright E2E | OPEN |
+| 5. Restart server and reopen content | Fresh-process persistence test | OPEN |
+
+### Definition of done
+All five items above have test evidence attached to a successful exact-SHA CI run. A green baseline/unit/supply-chain workflow is not sufficient. HP7 isolation and WS-A legal distribution review remain independent release blockers; passing the local PoC does not authorize production deployment or redistribution.
+
+## 10. Change log
+### 1.15 — 2027-01-02
+- Replaced the previous broad next-steps list with an executable five-phase vertical-slice plan: WS-D archives/fixtures, WS-B assets, WS-C local HTTP integration, real-browser Playwright E2E, and fresh-process persistence.
+- Added explicit evidence requirements, security boundaries, CI sequencing, and a five-item acceptance ledger. All five remain OPEN until exact evidence exists.
+
 ### 1.14 — 2027-01-02
 - Reconciled the main-branch evidence after CI #67: run `53281413495` completed SUCCESS across all three jobs; generated evidence child commit `c4f29a1218af09c6026db3aad33df7c924bedeb6`.
 - CI #67 validates the consuming Lumi npm graph, repository baseline/PoC tests, and generated lock/SBOM evidence only. It does **not** satisfy WS-D archive closure, WS-B complete Core/Editor asset bundle, WS-C local HTTP integration, browser E2E, or fresh-process restart persistence.
